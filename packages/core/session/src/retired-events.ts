@@ -7,6 +7,16 @@ type WorkflowRunId = Branded<'WorkflowRunId'>
 
 declare module '@deepseek-ai/dsh-session/types' {
   interface SessionEventMap {
+    /** Historical acknowledgement of a Session log upload through `throughSeq`. */
+    'session-log-deepseek/delivery-accepted': {
+      /** Session identity the accepted delivery carried; inherited fork markers retain the parent's id. */
+      sessionId: SessionId
+      /** Accepted Session format generation; absence identifies version 0. */
+      sessionFormatVersion?: number
+      /** Last canonical event included in the accepted request. */
+      throughSeq: SessionSeq
+    }
+
     /**
      * Recorded display name of a top-level run of the retired workflow tool.
      * @deprecated Retained for logs written before the workflow tool was removed.

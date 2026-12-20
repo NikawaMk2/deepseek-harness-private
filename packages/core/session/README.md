@@ -151,7 +151,7 @@ The error code is `TOOL_NOT_STARTED` when the log holds no `tool/call` for the r
 
 ### Known event types
 
-`KNOWN_SESSION_EVENT_TYPES` is the set of every `SessionEventMap` member declared in this repository. A reader refuses a log that contains an event type outside this set unless the event carries `ignorable: true`. `MESSAGE_PROJECTION_EVENT_TYPES` is the subset whose events change existing message content and therefore need a registered message projection. Both sets are generated into [`src/known-event-types.ts`](src/known-event-types.ts): `pnpm run gen-persistence-catalog` writes the file, and `pnpm run verify-persistence-catalog` rejects a stale one. The reader recognizes the four released `tool-workflow/*` run and member events as log-only records.
+`KNOWN_SESSION_EVENT_TYPES` is the set of every `SessionEventMap` member declared in this repository. A reader refuses a log that contains an event type outside this set unless the event carries `ignorable: true`. `MESSAGE_PROJECTION_EVENT_TYPES` is the subset whose events change existing message content and therefore need a registered message projection. Both sets are generated into [`src/known-event-types.ts`](src/known-event-types.ts): `pnpm run gen-persistence-catalog` writes the file, and `pnpm run verify-persistence-catalog` rejects a stale one. The reader treats the four released `tool-workflow/*` events and historical `session-log-deepseek/delivery-accepted` receipts as log-only records.
 
 -----
 

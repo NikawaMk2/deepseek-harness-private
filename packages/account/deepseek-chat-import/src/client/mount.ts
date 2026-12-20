@@ -23,7 +23,7 @@ export const inject = ['remote', 'slots', 'locale', 'sessions']
 
 /**
  * Register the dictionaries and the `settings.general.group.data.item` row, which General settings shows in its Data management
- * group; order 92 places it after the Session-log upload row (order 90).
+ * group.
  * @param ctx - Context injecting the mounted `deepseekChatImport` Remote namespace.
  */
 function registerUi(ctx: Context): void {
