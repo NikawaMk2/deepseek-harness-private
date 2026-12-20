@@ -2,6 +2,11 @@ name: Private CI
 
 on:
   workflow_dispatch:
+    inputs:
+      sandbox_only:
+        description: Run only the four sandbox test files and SDK snapshots after building
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +19,9 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     steps:
+      - name: Use runner-owned temporary storage
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
@@ -25,11 +33,15 @@ jobs:
           node-version: '^24.22.3'
           cache: pnpm
 
+      - name: Prepare and verify bubblewrap
+        run: bash scripts/prepare-ci-bubblewrap.sh
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       # Run compiler processes one at a time on the 8 GB runner.
       - name: Typecheck
+        if: ${{ !inputs.sandbox_only }}
         env:
           NODE_OPTIONS: --max-old-space-size=5120
         run: pnpm run typecheck --serial
@@ -43,7 +55,18 @@ jobs:
       - name: Unit tests
         env:
           DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
-        run: pnpm run test --maxWorkers=2
+          SANDBOX_ONLY: ${{ inputs.sandbox_only }}
+        run: |
+          files=()
+          if [[ "$SANDBOX_ONLY" == true ]]; then
+            files=(
+              packages/computer-use/cua/tests/run-code-composition.spec.ts
+              packages/experimental/client-ui-forge/tests/local-write.host.spec.ts
+              packages/experimental/exec-host/tests/sandbox.spec.ts
+              packages/ptc-runtime/ptc-runtime-node/tests/persistent-sandbox.spec.ts
+            )
+          fi
+          pnpm run test --maxWorkers=2 "${files[@]}"
 
       - name: TypeScript SDK snapshots
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -53,7 +76,7 @@ jobs:
         run: pnpm run test:snapshot snapshots/sdk/sdk.snapshot.ts
 
       - name: Quick documentation checks
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && !inputs.sandbox_only }}
         env:
           DSH_GATE_CONCURRENCY: '1'
         run: pnpm run test:docs
