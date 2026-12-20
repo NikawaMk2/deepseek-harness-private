@@ -3,10 +3,14 @@ name: Private CI
 on:
   workflow_dispatch:
     inputs:
-      sandbox_only:
-        description: Run only the four sandbox test files and SDK snapshots after building
-        type: boolean
-        default: false
+      mode:
+        description: Unit test selection (sandbox also skips separate type and docs checks)
+        type: choice
+        options: [affected, full, sandbox]
+        default: affected
+      base_branch:
+        description: Base branch for affected tests (blank uses master, or the first parent on master)
+        type: string
 
 permissions:
   contents: read
@@ -24,7 +28,26 @@ jobs:
 
       - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: ${{ inputs.mode == 'affected' && '0' || '1' }}
           persist-credentials: false
+
+      - name: Resolve comparison base
+        if: inputs.mode == 'affected'
+        id: base
+        env:
+          BASE_BRANCH: ${{ inputs.base_branch }}
+        run: |
+          if [[ -z "$BASE_BRANCH" && "$GITHUB_REF" == refs/heads/master ]]; then
+            base=$(git rev-parse --verify HEAD^1)
+          else
+            ref="refs/remotes/origin/${BASE_BRANCH:-master}"
+            if ! git check-ref-format "$ref" || ! base=$(git merge-base "$ref" HEAD); then
+              echo "::error::Choose an existing base branch with shared history, without the origin/ prefix."
+              exit 1
+            fi
+          fi
+          echo "Comparing $base...HEAD"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v5.0.0
 
@@ -41,7 +64,7 @@ jobs:
 
       # Run compiler processes one at a time on the 8 GB runner.
       - name: Typecheck
-        if: ${{ !inputs.sandbox_only }}
+        if: inputs.mode != 'sandbox'
         env:
           NODE_OPTIONS: --max-old-space-size=5120
         run: pnpm run typecheck --serial
@@ -55,18 +78,24 @@ jobs:
       - name: Unit tests
         env:
           DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
-          SANDBOX_ONLY: ${{ inputs.sandbox_only }}
+          MODE: ${{ inputs.mode }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          files=()
-          if [[ "$SANDBOX_ONLY" == true ]]; then
-            files=(
-              packages/computer-use/cua/tests/run-code-composition.spec.ts
-              packages/experimental/client-ui-forge/tests/local-write.host.spec.ts
-              packages/experimental/exec-host/tests/sandbox.spec.ts
-              packages/ptc-runtime/ptc-runtime-node/tests/persistent-sandbox.spec.ts
-            )
-          fi
-          pnpm run test --maxWorkers=2 "${files[@]}"
+          case "$MODE" in
+            affected)
+              export NODE_OPTIONS=--max-old-space-size=5120
+              args=("--changed=${BASE_SHA:?Missing comparison base}") ;;
+            full) args=() ;;
+            sandbox)
+              args=(
+                packages/computer-use/cua/tests/run-code-composition.spec.ts
+                packages/experimental/client-ui-forge/tests/local-write.host.spec.ts
+                packages/experimental/exec-host/tests/sandbox.spec.ts
+                packages/ptc-runtime/ptc-runtime-node/tests/persistent-sandbox.spec.ts
+              ) ;;
+            *) echo "::error::Unknown test mode"; exit 1 ;;
+          esac
+          pnpm run test --maxWorkers=2 "${args[@]}"
 
       - name: TypeScript SDK snapshots
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -76,7 +105,7 @@ jobs:
         run: pnpm run test:snapshot snapshots/sdk/sdk.snapshot.ts
 
       - name: Quick documentation checks
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && !inputs.sandbox_only }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.mode != 'sandbox' }}
         env:
           DSH_GATE_CONCURRENCY: '1'
         run: pnpm run test:docs
