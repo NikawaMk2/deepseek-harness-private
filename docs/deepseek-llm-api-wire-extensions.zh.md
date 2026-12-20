@@ -10,7 +10,7 @@
 
 | 位置 | 命名方式 | 示例 |
 |---|---|---|
-| HTTP 字段名 | 使用小写 kebab-case。用户、会话、压缩标头与插件注册的标头统一使用 `x-deepseek-harness-` 前缀。HTTP 匹配字段名时不区分大小写。 | `user-agent`, `x-deepseek-harness-session-id` |
+| HTTP 字段名 | 使用小写 kebab-case。插件注册的标头使用 `x-deepseek-harness-` 前缀。HTTP 匹配字段名时不区分大小写。 | `user-agent`, `x-deepseek-harness-example` |
 | DeepSeek 请求正文扩展字段 | 使用保留 `dsh_` 前缀的 snake case | `dsh_plugin_packages` |
 
 每个正文扩展独立持有自身的 `version`。版本仅适用于包含该字段的对象；不同字段的版本之间不存在兼容或排序关系。JSON 成员顺序不属于协议。
@@ -22,11 +22,8 @@
 | 标头 | 出现条件 | 值 |
 |---|---|---|
 | `user-agent` | 每个提供方 HTTP 请求，包括 Files API 操作 | 采用 `product/version (+url)` 形式的应用身份，其后追加命名所启动 profile 的 `dsh-profile/<profile>`，`tchar` 以外的字节及 `%` 做百分号编码（例如 `dsh-profile/desktop`、`dsh-profile/web`、`dsh-profile/sdk`）；默认产品为 `deepseek-harness` |
-| `x-deepseek-harness-user-id` | 每个已授权的模型请求 | 已解析 Harness home 的稳定匿名 UUID |
-| `x-deepseek-harness-session-id` | 携带会话 id 的模型请求 | 确切的请求 `sessionId` 字符串 |
-| `x-deepseek-harness-compact` | 用途为 `compaction` 的模型请求 | 字面字符串 `1` |
 
-凭据失败发生在解析匿名用户 id 之前，因此未授权请求既不会发送这些标头，也不会创建身份文件。没有会话的直接请求会省略 `x-deepseek-harness-session-id`。会话标题请求和 Auto 审查请求没有额外的用途标头；请求携带 `sessionId` 时，仍然适用普通的会话 id 规则。
+适配器在两种认证方式下均省略保留的用户 id、会话 id 和压缩标头，重试和自定义端点同样如此。
 
 ## 正文扩展事务
 
@@ -71,4 +68,4 @@
 
 ## 暴露内容与接收方要求
 
-标头包含应用版本、匿名用户标识和可用的会话 ID。插件清单包含包名和版本。接收方按字段名和版本处理扩展，保留不同的包版本，忽略未知成员和 JSON 成员顺序。
+用户代理标头包含应用版本和配置方案。插件清单包含包名和版本。接收方按字段名和版本处理扩展，保留不同的包版本，忽略未知成员和 JSON 成员顺序。

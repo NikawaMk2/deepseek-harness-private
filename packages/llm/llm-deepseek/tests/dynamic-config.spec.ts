@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context, Service } from '@deepseek-ai/cordis'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { access, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -23,6 +24,11 @@ import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
 import { assemble } from './assemble.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
+
+vi.mock('node:fs', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs')>()
+  return { ...fs, readFileSync: vi.fn(fs.readFileSync), writeFileSync: vi.fn(fs.writeFileSync) }
+})
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -141,10 +147,12 @@ function prompt(ctx: Context) {
 }
 
 describe('request-level dynamic configuration', () => {
-  it('routes the next request with the freshly resolved base URL and credential', async () => {
+  it('switches endpoints and credentials without accessing the anonymous id file', async () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '')
     const dir = await home()
     await writeFile(join(dir, '.credentials.yaml'), 'version: 1\nrefs:\n  DEEPSEEK_API_KEY: first-key\n', { mode: 0o600 })
+    const idFile = join(dir, '.anonymous-user-id')
+    await writeFile(idFile, '00000000-0000-4000-8000-000000000001\n')
     const serverA = await mockServer([{ kind: 'sse', events: textEvents }])
     const serverB = await mockServer([{ kind: 'sse', events: textEvents }])
     const { ctx } = await boot(dir, { baseURL: serverA.url })
@@ -159,6 +167,8 @@ describe('request-level dynamic configuration', () => {
     // No restart, no re-registration: the next request resolved both facts.
     expect(serverA.requests).toHaveLength(1)
     expect(serverB.headers[0]?.['x-api-key']).toBe('second-key')
+    expect(vi.mocked(readFileSync).mock.calls.map(([path]) => path)).not.toContain(idFile)
+    expect(vi.mocked(writeFileSync).mock.calls.map(([path]) => path)).not.toContain(idFile)
   })
 
   it('starts keyless and serves the next request once the key arrives', async () => {
@@ -173,7 +183,7 @@ describe('request-level dynamic configuration', () => {
     await ctx.credentials.set(KEY_REF, 'sk-arrived')
     await prompt(ctx)
     expect(server.headers[0]?.['x-api-key']).toBe('sk-arrived')
-    await expect(access(join(dir, '.anonymous-user-id'))).resolves.toBeUndefined()
+    await expect(access(join(dir, '.anonymous-user-id'))).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
   it('rejects a stored credential no header can carry, never echoing it in the failure', async () => {
