@@ -1,6 +1,8 @@
 name: Private CI
 
 on:
+  pull_request:
+    types: [opened, synchronize]
   workflow_dispatch:
     inputs:
       mode:
@@ -15,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   DSH_TELEMETRY_DISABLED: '1'
   DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
@@ -22,17 +28,19 @@ env:
 jobs:
   checks:
     runs-on: ubuntu-24.04
+    env:
+      TEST_MODE: ${{ inputs.mode || 'affected' }}
     steps:
       - name: Use runner-owned temporary storage
         run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: ${{ inputs.mode == 'affected' && '0' || '1' }}
+          fetch-depth: ${{ env.TEST_MODE == 'affected' && '0' || '1' }}
           persist-credentials: false
 
-      - name: Resolve comparison base
-        if: inputs.mode == 'affected'
+      - name: Resolve manual comparison base
+        if: github.event_name == 'workflow_dispatch' && env.TEST_MODE == 'affected'
         id: base
         env:
           BASE_BRANCH: ${{ inputs.base_branch }}
@@ -64,7 +72,7 @@ jobs:
 
       # Run compiler processes one at a time on the 8 GB runner.
       - name: Typecheck
-        if: inputs.mode != 'sandbox'
+        if: env.TEST_MODE != 'sandbox'
         env:
           NODE_OPTIONS: --max-old-space-size=5120
         run: pnpm run typecheck --serial
@@ -78,10 +86,9 @@ jobs:
       - name: Unit tests
         env:
           DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
-          MODE: ${{ inputs.mode }}
-          BASE_SHA: ${{ steps.base.outputs.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || steps.base.outputs.sha }}
         run: |
-          case "$MODE" in
+          case "$TEST_MODE" in
             affected)
               export NODE_OPTIONS=--max-old-space-size=5120
               args=("--changed=${BASE_SHA:?Missing comparison base}") ;;
@@ -105,7 +112,8 @@ jobs:
         run: pnpm run test:snapshot snapshots/sdk/sdk.snapshot.ts
 
       - name: Quick documentation checks
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.mode != 'sandbox' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && env.TEST_MODE != 'sandbox' }}
         env:
+          DSH_ARCHIVE_BASE_REF: ${{ github.event.pull_request.base.sha || 'HEAD' }}
           DSH_GATE_CONCURRENCY: '1'
         run: pnpm run test:docs
