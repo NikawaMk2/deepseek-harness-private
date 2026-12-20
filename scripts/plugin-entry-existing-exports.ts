@@ -154,9 +154,6 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
     'Session', 'SessionPreparation', 'appendPluginRecord', 'canonicalHeader', 'foldSurface', 'headerEquals', 'pluginRecordOf',
     'validateSessionLog',
   ],
-  '@deepseek-ai/dsh-session-telemetry-otel': [
-    'Config', 'DEFAULT_SHUTDOWN_TIMEOUT_MILLIS', 'DEFAULT_TELEMETRY_MODE', 'SessionTelemetryMode',
-  ],
   '@deepseek-ai/dsh-session-title': [
     'SessionTitleProviderId', 'fallbackSessionTitle', 'foldSessionTitle', 'normalizeSessionTitle',
     'titleProjectionDefinition', 'truncateTitleUtf8',

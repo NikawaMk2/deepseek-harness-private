@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This group provides reporting infrastructure shared by product analytics and feedback-authorized Session uploads. Business plugins select events, identities, authorization, and redaction; transport plugins own encoding and delivery.
+Product analytics uses `ctx.otel.createEventReporter(options)` to create an independent event channel with its own queue and exporter.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@ This group provides reporting infrastructure shared by product analytics and fee
 | Package | Role |
 |---|---|
 | [`host-environment`](host-environment/README.md) | Shared static host environment helpers |
-| [`otel`](otel/README.md) | Cordis service creating independent ordinary-event and byte-bounded Session-log channels |
+| [`otel`](otel/README.md) | Creates product event channels |
 
 <a id="related-documentation"></a>
 ## Related documentation

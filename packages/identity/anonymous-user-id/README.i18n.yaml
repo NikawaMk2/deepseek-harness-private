@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/identity/anonymous-user-id/README.md
 /:
-  en: 2fce5d37c1b14e04
-  zh: a67db1cee8ddb9e6
+  en: 77e6ca38cb6c0124
+  zh: 4d386e59a4dc1b86
 /deepseek-ai-dsh-anonymous-user-id:
   en: 247d162b0bf2d0cb
   zh: cd2deb79e97d92a7
 /deepseek-ai-dsh-anonymous-user-id/summary:
-  en: 78d6066675695b42
-  zh: db63fa7f6223269f
+  en: 8153db138d67e3fd
+  zh: 0538e40e4d9e7f94
 /deepseek-ai-dsh-anonymous-user-id/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-anonymous-user-id/use-this-package:
-  en: db72d8163b5d519b
-  zh: 5ecc05d3fd1a140d
+  en: 15e31eac3c24671f
+  zh: 55d02ca9004375c9
 /deepseek-ai-dsh-anonymous-user-id/use-this-package/what-the-id-does-for-you:
-  en: 14156b46edef3ae7
-  zh: feb9d71928e707d1
+  en: af3f8edd5bdc467d
+  zh: e2cf8d85ac543128
 /deepseek-ai-dsh-anonymous-user-id/use-this-package/observing-and-resetting-the-id:
   en: 44ede1e507c5ee38
   zh: f2a21b86eb6dfe72
 /deepseek-ai-dsh-anonymous-user-id/use-this-package/using-it-in-your-own-package:
-  en: da52dc3367cd9a12
-  zh: 994fe26a630e545f
+  en: fc8d5a53dfd9d3b8
+  zh: 7f6b04cae81f8d86
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation:
   en: 16370ef642feec6a
   zh: a546774827234300
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation/design-philosophy:
-  en: d7c0a68199976734
-  zh: f78f4ef1d11bde94
+  en: 3e0049142e065d37
+  zh: a9503e8e55c54d98
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation/source-map:
   en: b816e46019ff3b61
   zh: a3c7be6ca0683c03
@@ -42,8 +42,8 @@
   en: 7a5ab3467012c0c2
   zh: 4b297e0fba2fe78b
 /deepseek-ai-dsh-anonymous-user-id/further-exploration:
-  en: 64c898ba8a4a6b3c
-  zh: 35832d9e8c43dd43
+  en: f7cdbc2e0a5bb41d
+  zh: 5beb9e362112b126
 /deepseek-ai-dsh-anonymous-user-id/model-experience:
   en: 4802310434225c58
   zh: aac31ff27a489ccc

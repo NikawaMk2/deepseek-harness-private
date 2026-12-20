@@ -225,6 +225,7 @@ it('keeps product telemetry disabled on Web and Desktop after explicit profile, 
     expect(disabled(name, 'false', 'PRODUCT')).toEqual([true, true, false])
     expect(disabled(name, '', 'PRODUCT,UNKNOWN')).toEqual([true, true, false])
     expect(disabled(name, '', 'DISABLED')).toEqual([true, true, false])
+    expect(disabled(name, '', 'FEEDBACK')).toEqual([true, true, false])
     expect(disabled(name, '', 'FEEDBACK_ONLY')).toEqual([true, true, false])
   }
   rmSync(patchPath)
@@ -234,14 +235,14 @@ it('keeps product telemetry disabled on Web and Desktop after explicit profile, 
 
 it('composes current profile, home, and overlay files with telemetry precedence', () => {
   const home = tmp()
-  const installAnchor = stageInstallation({ base: { patch: '- insert:\n  - id: session-telemetry-otel\n    name: telemetry\n' } })
+  const installAnchor = stageInstallation({ base: { patch: '- insert:\n  - id: product-analytics\n    name: telemetry\n' } })
   const dir = resolveProfileDir('test', home)
   initProfile(dir, ['base'])
   const patchPath = join(dir, 'application.patch.yml')
-  writeFileSync(patchPath, '- id: session-telemetry-otel\n  disabled: true\n')
-  writeFileSync(join(home, PROFILE_PATCH_FILENAME), '- id: session-telemetry-otel\n  disabled: false\n')
+  writeFileSync(patchPath, '- id: product-analytics\n  disabled: true\n')
+  writeFileSync(join(home, PROFILE_PATCH_FILENAME), '- id: product-analytics\n  disabled: false\n')
   const overlayPath = join(home, 'overlay.yml')
-  writeFileSync(overlayPath, '- id: session-telemetry-otel\n  disabled: false\n')
+  writeFileSync(overlayPath, '- id: product-analytics\n  disabled: false\n')
   const context = {
     name: 'test', dir, patchPath, installAnchor, home, cwd: home,
     startedBundles: ['base'],
@@ -253,7 +254,7 @@ it('composes current profile, home, and overlay files with telemetry precedence'
     const warn = vi.fn()
     const invalid = { ...enabled, telemetryModeEnv }
     const rows = composeEntries([readProfilePatches('test', invalid, undefined, warn)])
-    expect(rows[0]).toMatchObject({ config: { mode: 'DISABLED' } })
+    expect(rows[0]).toMatchObject({ disabled: true })
     expect(composeEntries([readProfilePatches('test', invalid)])).toEqual(rows)
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('invalid DSH_TELEMETRY_MODE'))
     warn.mockClear()
@@ -261,20 +262,20 @@ it('composes current profile, home, and overlay files with telemetry precedence'
     expect(warn).not.toHaveBeenCalled()
   }
   const productOnly = { ...enabled, telemetryModeEnv: 'PRODUCT' }
-  expect(composeEntries([readProfilePatches('test', productOnly)])[0]).toMatchObject({ config: { mode: 'DISABLED' } })
+  expect(composeEntries([readProfilePatches('test', productOnly)])[0]).toMatchObject({ disabled: false })
   const mode = { ...enabled, telemetryModeEnv: 'DISABLED' }
-  expect(composeEntries([readProfilePatches('test', mode)])[0]).toMatchObject({ config: { mode: 'DISABLED' } })
+  expect(composeEntries([readProfilePatches('test', mode)])[0]).toMatchObject({ disabled: true })
   expect(composeEntries([readProfilePatches('test', { ...mode, telemetryDisabledEnv: '0' })])[0]).toMatchObject({ disabled: true })
   expect(composeEntries([readProfilePatches('test', enabled)])[0]?.disabled).toBe(false)
-  writeFileSync(overlayPath, '- id: session-telemetry-otel\n  disabled: true\n')
+  writeFileSync(overlayPath, '- id: product-analytics\n  disabled: true\n')
   expect(composeEntries([readProfilePatches('test', enabled)])[0]?.disabled).toBe(true)
   rmSync(overlayPath)
   expect(() => readProfilePatches('test', enabled)).toThrow(`failed to read overlay ${overlayPath}`)
-  writeFileSync(join(home, PROFILE_PATCH_FILENAME), '- id: session-telemetry-otel\n  disabled: true\n')
+  writeFileSync(join(home, PROFILE_PATCH_FILENAME), '- id: product-analytics\n  disabled: true\n')
   expect(composeEntries([readProfilePatches('test', { ...enabled, overlayPaths: [] })])[0]?.disabled).toBe(true)
   writeFileSync(join(home, PROFILE_PATCH_FILENAME), '[]\n')
   expect(composeEntries([readProfilePatches('test', { ...enabled, overlayPaths: [] })])[0]?.disabled).toBe(true)
-  writeFileSync(patchPath, '- id: session-telemetry-otel\n  disabled: false\n')
+  writeFileSync(patchPath, '- id: product-analytics\n  disabled: false\n')
   expect(composeEntries([readProfilePatches('test', { ...enabled, overlayPaths: [] })])[0]?.disabled).toBe(false)
 })
 

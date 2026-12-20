@@ -5431,22 +5431,6 @@
     "8e5c6864562cf3fa644443ae76719fe2b71e156b12da0d40ec38fa6bb003869f": 1,
     "9f98c705e8cfd4526cf8720e02bfd324ad394031f3d5fd866610cda0b91653f3": 1
   },
-  "packages/session/session-telemetry-otel/src/index.ts": {
-    "0728cb1e46a6a611eef28691c36facb998cab9ba56ca7383ec3d0aaae8ad9c97": 1,
-    "150fbe62567dd91ad51fda5afa711e24b12448ee29518ebe232984c371d3347a": 1,
-    "28354714d4d5dac3969861c76fc1a684f7922c47cbe62abed8be5e1eb4dcf088": 1,
-    "47703b7c27b5ab4baf1544d40bb9e1545d191bae50ac1265a49305468eb2fc38": 1,
-    "55049434d147e780b3a6707f0e1a0f6033a680bf6f3f0249de930ca93871aa77": 1,
-    "5ec6d96bab7aebd4d87e2761cab2bce74474dacfe382322bccd3309de21dc22b": 1,
-    "674a80437d8ac5be43d9cf68cc9120d41fa7336dbc80682af8a5cfdbbf1e1589": 1,
-    "84fca03a9142b9dfc0c6e50e5d7500d455914dc4004cc11a2e38b4ab3bc8729d": 1,
-    "8c64ec814e6609716d535c085dc69b09a9c469f1aef1e8398e351c16f7d46a9f": 1,
-    "ba82c5534b83bcdb793b5bfaf2bf18d4c229969e1151f049e15b51e3589c068d": 1,
-    "cfa42c3ba35c3251d2523e7bdc6a3d907a4a2d35987d1425aed193a73f2c9c90": 1
-  },
-  "packages/session/session-telemetry/src/coordinator.ts": {
-    "485c16fd39eac9289390a765430b9ad2d56fc965336f9bcc890ced59c06aedd0": 1
-  },
   "packages/session/session-title-first-prompt-llm/src/index.ts": {
     "0001833225738128451f778dbc3a7e7a048651c70526ee6ce51fca95f1e3a365": 1,
     "4af97b6ff2c0e3755c27727c4f1d102927a582bdf341f02c85ca6cec5a44fb2d": 2,
@@ -5931,16 +5915,6 @@
   },
   "packages/telemetry/otel/src/event-transport.ts": {
     "c4ee237adb3081585b02f47ee972b9076b392d256538b7fc7b66439421af65ef": 1
-  },
-  "packages/telemetry/otel/src/session-log.ts": {
-    "0b13e2c3098e450891023526ac7564b3de43ae39bea4fdd2dfe723f89f31cfcd": 1,
-    "0eff734773101c2fbbe8110ef19fe8408523d66639f2cbbdf9f8acbb8b34273d": 1,
-    "485c16fd39eac9289390a765430b9ad2d56fc965336f9bcc890ced59c06aedd0": 2,
-    "53ed01463fa7773f0959207899c2e3eb7104173ffb23c1c1357b35d026361c2b": 1,
-    "c6d7b0400cb2fba4be27a634c1242690f5972bc5746e124064a7cdf96ce12adf": 1,
-    "dbab7fc20429f4012f0635c039713fc093a40ce7c9737ac72af334f21fb59fc4": 1,
-    "de1ecc2d39d69b00ce40916ea329663aba2b2a89955d9ea23f2e5ee1979042c7": 1,
-    "e48fbee8831dca414684a1cb7fec7d605c1a77dbead54ecf5b0886e38c863d96": 1
   },
   "packages/terminal/terminal-bash/src/config.ts": {
     "04abb28485e8b88a13dac8e19e55a9c0c1eb18687aa9753aa2f9b20d71c364e2": 1,

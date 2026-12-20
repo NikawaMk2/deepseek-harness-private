@@ -1,6 +1,5 @@
 {
-  "mode": "FEEDBACK_ONLY",
-  "eventName": "session-log",
+  "uploads": [],
   "feedback": [
     {
       "type": "feedback/record",
@@ -23,26 +22,13 @@
       "category": "task-result"
     },
     {
+      "type": "feedback/message-put",
+      "rating": "negative",
+      "note": "Check both files.",
+      "category": "task-result"
+    },
+    {
       "type": "feedback/message-delete"
     }
-  ],
-  "laterSubmissionSuffixes": [
-    [
-      "command/done",
-      "model/selection",
-      "model/selection",
-      "command/run",
-      "feedback/record"
-    ],
-    [
-      "command/done",
-      "feedback/message-put"
-    ],
-    [
-      "feedback/message-put"
-    ],
-    [
-      "feedback/message-delete"
-    ]
   ]
 }

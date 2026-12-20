@@ -1,5 +1,5 @@
 ---
-description: "Anonymous per-harness-home identity for users and maintainers tracing how telemetry and feedback acknowledgements correlate records."
+description: "Read or create an anonymous identifier for a harness home."
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-DeepSeek Harness uses one anonymous identifier per harness home to correlate telemetry and feedback from the same installation without identifying the user. The random UUID is stored in `$DSH_HOME/.anonymous-user-id` (`$DSH_HOME` defaults to `~/.dsh`), persists across restarts, and is regenerated after you delete the file. Different harness homes use different identifiers, and the value contains no machine or account data. Built-in features create and attach it automatically; package consumers can reuse the same value for installation-scoped correlation, but cannot join records across homes.
+Callers can obtain an anonymous identifier scoped to the current harness home.
 
 ## Table of Contents
 
@@ -25,14 +25,11 @@ DeepSeek Harness uses one anonymous identifier per harness home to correlate tel
 <a id="use-this-package"></a>
 ## Use this package
 
-When you want the records your installation sends out to be recognizable as coming from the same harness home — telemetry and feedback both carry one shared id — this package is what provides it. There is nothing to install or configure: the id appears automatically, and the shipped feedback and telemetry features already use it. Do not use it to identify a user or to join records across different homes; it is anonymous and home-scoped.
+Use this library to correlate records within one harness home.
 
 ### What the id does for you
 
-Telemetry and feedback share the installation id.
-
-- **Session telemetry** — your telemetry exports carry the id as the `user.id` resource attribute, so a collector can group an installation's records.
-- **Feedback** — each feedback acknowledgement names the anonymous installation that recorded it.
+The identifier cannot authenticate a user.
 
 ### Observing and resetting the id
 
@@ -40,7 +37,7 @@ The id lives in `$DSH_HOME/.anonymous-user-id` (`$DSH_HOME` defaults to `~/.dsh`
 
 ### Using it in your own package
 
-When you build a feature that should share the installation's anonymous id, import the value once and reuse it — telemetry and feedback already use the same id, so your records line up with theirs:
+When you build a feature that should share the installation's anonymous id, import the value once and reuse it.
 
 ```ts
 import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
@@ -64,7 +61,7 @@ This section explains the design decisions behind the package and points at the 
 
 - **Random, never derived.** The id comes from `crypto.randomUUID()`; it is never derived from the hostname, network address, git remote, or any other identifying source, so anonymity is a property of the mint.
 - **Synchronous and memoized.** One process touches each resolved file path once: reads and writes are synchronous, and the result is memoized per resolved file path.
-- **Best-effort persistence.** A write failure still returns a usable id for the run, so telemetry and feedback never block on an unwritable home.
+- **Best-effort persistence.** A write failure still returns a usable id for the run.
 - **Library, not plugin.** There is no Cordis plugin entry or config.
 
 ### Source map
@@ -89,13 +86,8 @@ The file is a bare UUID line named by `ANONYMOUS_USER_ID_FILE_NAME`, validated a
 <a id="further-exploration"></a>
 ## Further Exploration
 
-Read these pages when the package-level contract is not enough. They move from the identity group map to the home-path resolution this package builds on and the features that use the id.
-
 - [identity group map](../README.md) — the sibling packages and group scope.
 - [dsh-home-paths](../../util/home-paths/README.md) — owns `$DSH_HOME` and `~/.dsh` resolution.
-- [dsh-session-telemetry-otel](../../session/session-telemetry-otel/README.md) — reports the id as the OTel Resource `user.id`.
-- [dsh-command-feedback](../../feedback/command-feedback/README.md) — embeds the id in the feedback acknowledgement.
-- [Session telemetry subsystem](../../../docs/subsystems/session-telemetry.md) — the telemetry seam and its backend contract.
 
 -----
 
@@ -111,7 +103,6 @@ None; the transport header changes neither tokens nor the model-visible prefix.
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
-
 
 These limits describe when the id is a poor fit or needs special attention. They are current package constraints, not a general comparison of anonymity approaches or a task backlog.
 
