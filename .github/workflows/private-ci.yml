@@ -1,0 +1,59 @@
+name: Private CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DSH_TELEMETRY_DISABLED: '1'
+  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5.0.0
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '^24.22.3'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Run compiler processes one at a time on the 8 GB runner.
+      - name: Typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: pnpm run typecheck --serial
+
+      - name: Build
+        id: build
+        env:
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: pnpm run build --serial
+
+      - name: Unit tests
+        env:
+          DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
+        run: pnpm run test --maxWorkers=2
+
+      - name: TypeScript SDK snapshots
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          DSH_EXAMPLE_MODE: lib
+          DSH_SNAPSHOT_MAX_CONCURRENCY: '2'
+        run: pnpm run test:snapshot snapshots/sdk/sdk.snapshot.ts
+
+      - name: Quick documentation checks
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          DSH_GATE_CONCURRENCY: '1'
+        run: pnpm run test:docs
