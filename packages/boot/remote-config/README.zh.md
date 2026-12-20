@@ -24,7 +24,7 @@ kind: "package-reference"
 
 私有 Desktop Host bundle 在插件管理器中隐藏，并默认启用 `remote-config`。可以在 profile patch 中设置 `disabled: true` 停止获取配置。npm CLI 组合不包含此插件。自定义组合需要已配置存储后端的 `storageDomain`。
 
-仅固定配置接口携带身份请求头。`X-Harness-Anonymous-User-Id` 使用 Harness home 的匿名 UUID；账号资料 ID 可用时，`X-Harness-User-Hash` 使用其原始 UTF-8 字符串的 SHA-256 小写十六进制摘要。每次刷新重新读取身份，缺失字段直接省略。
+启动、定期刷新和重试时，请求沿用配置的 URL，不发送请求体。客户端设置 `Accept: application/yaml`，不发送凭据，不读取账号 ID，也不创建或读取安装 ID。
 
 ```yaml
 - id: remote-config
@@ -97,7 +97,7 @@ ctx.effect(() => ctx.remoteConfig.subscribe(({ features }) => {
 <a id="known-limitations-and-deferred-work"></a>
 
 - 桌面端尚未接入渠道推荐和实验性插件偏好的消费者。
-- 缓存只按接口地址匹配。切换账号后，恢复的快照可能来自上一个账号。启用按账号下发配置前，需要将缓存快照和在途响应都绑定到发起请求时的身份。
+- 缓存只按接口地址匹配。使用同一存储根目录和接口地址的账号共享同一份快照。
 - 请求持续失败时，缓存可能长期不更新。需要过期机制的应用应在消费配置前定义相应策略。
 
 <a id="dev-note"></a>

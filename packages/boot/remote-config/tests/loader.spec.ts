@@ -21,11 +21,11 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-async function boot(root: string, endpoint = 'https://example.test/config', withAccount = false) {
+async function boot(root: string, endpoint = 'https://example.test/config', account?: { getDeviceIdentity(): Promise<{ userId: string }> }) {
   const ctx = new Context()
   contexts.push(ctx)
   ctx.baseUrl = pathToFileURL(root).href + '/'
-  if (withAccount) ctx.provide('deepseekAccount', { getDeviceIdentity: async () => ({ userId: 'abc' }) })
+  if (account) ctx.provide('deepseekAccount', account)
   await ctx.plugin(Loader)
   Object.assign(ctx.loader.builtins, { include: Include, storage: Storage, json: StorageJson, domain: StorageDomain, config: RemoteConfig })
   const shipped = load(await readFile(new URL('../../../../apps/desktop-host/cordis.patch.yml', import.meta.url), 'utf8')) as {
@@ -37,7 +37,7 @@ async function boot(root: string, endpoint = 'https://example.test/config', with
   await writeFile(configPath, [
     '- name: cordis:storage', '- name: cordis:json', '  config:', `    root: ${JSON.stringify(join(root, 'storages'))}`,
     '- name: cordis:domain', '  config:', '    backend: json', '- name: cordis:config', `  disabled: ${row.disabled}`,
-    '  config:', `    endpoint: ${endpoint}`, '',
+    '  config:', `    endpoint: ${endpoint}`, endpoint === CONFIG_ENDPOINT ? '    refreshIntervalMs: 100' : '', '',
   ].join('\n'))
   await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(configPath).href } })
   await ctx.loader.await()
@@ -86,18 +86,25 @@ it.each([
   await vi.waitFor(() => { expect(offline.remoteConfig.get()).toMatchObject({ source: 'cache', configuration: { revision: 'recovered' } }) })
 })
 
-it.each([false, true])('delivers home identity at the fixed endpoint with account provider: %s', async (withAccount) => {
+it.each([false, true])('fetches and refreshes without reading identity with account provider: %s', async (withAccount) => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-remote-config-'))
   roots.push(root)
   vi.stubEnv('DSH_HOME', root)
-  const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response('schema_version: 1\nrevision: identity\nfeatures: {}'))
+  const getDeviceIdentity = vi.fn(async () => ({ userId: 'abc' }))
+  const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response('schema_version: 1\nrevision: public\nfeatures: {}'))
   vi.stubGlobal('fetch', fetcher)
   try {
-    await boot(root, CONFIG_ENDPOINT, withAccount)
-    await vi.waitFor(() => { expect(fetcher).toHaveBeenCalled() })
-    const headers = new Headers(fetcher.mock.calls[0]![1].headers)
-    expect(headers.get('X-Harness-Anonymous-User-Id')).toBe((await readFile(join(root, '.anonymous-user-id'), 'utf8')).trim())
-    expect(headers.has('X-Harness-User-Hash')).toBe(withAccount)
+    const account = { getDeviceIdentity }
+    const ctx = await boot(root, CONFIG_ENDPOINT, withAccount ? account : undefined)
+    await vi.waitFor(() => { expect(fetcher.mock.calls.length).toBeGreaterThanOrEqual(2) })
+    expect(ctx.remoteConfig.get().source).toBe('remote')
+    expect(getDeviceIdentity).not.toHaveBeenCalled()
+    expect(await readdir(root)).not.toContain('.anonymous-user-id')
+    for (const [url, init] of fetcher.mock.calls) {
+      expect(url).toBe(CONFIG_ENDPOINT)
+      expect(init.body).toBeUndefined()
+      expect(Object.fromEntries(new Headers(init.headers))).toEqual({ accept: 'application/yaml' })
+    }
   } finally {
     vi.unstubAllEnvs()
   }

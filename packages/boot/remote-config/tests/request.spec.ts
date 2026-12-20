@@ -58,38 +58,12 @@ it.each([{ retryIntervalsMs: [] }, { timeoutMs: 0 }, { refreshIntervalMs: 2 ** 3
   expect(() => Config(value)).toThrow()
 })
 
-it('sends the current account digest and home UUID only to the fixed endpoint', async () => {
-  const headers: Headers[] = []
-  vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
-    headers.push(new Headers(init.headers))
-    return Promise.resolve(new Response(good))
-  })
-  const anonymousId = vi.fn(() => 'home-id')
-  const userId = vi.fn<() => Promise<string | undefined>>().mockResolvedValueOnce('abc')
-    .mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('account unavailable')).mockResolvedValue('abc')
-  const signal = new AbortController().signal
-  const readers = { anonymousId, userId }
-  const read = (endpoint: string) => requestConfiguration({ ...config, endpoint }, signal, readers)
-  for (const endpoint of [config.endpoint, config.endpoint, config.endpoint, config.endpoint + '?test=1', 'https://other.test/config']) {
-    expect((await read(endpoint)).kind).toBe('success')
-  }
-  anonymousId.mockImplementationOnce(() => { throw new Error('storage unavailable') })
-  await read(config.endpoint)
-  expect(headers.map(h => h.get('X-Harness-Anonymous-User-Id'))).toEqual(['home-id', 'home-id', 'home-id', null, null, null])
-  const digest = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
-  expect(headers.map(h => h.get('X-Harness-User-Hash'))).toEqual([digest, null, null, null, null, digest])
-  expect(userId).toHaveBeenCalledTimes(4)
-  expect(anonymousId).toHaveBeenCalledTimes(4)
-})
-
-it('cancels a pending identity read before sending a request', async () => {
-  const lifetime = new AbortController()
-  const fetcher = vi.fn()
+it.each([config.endpoint, 'https://other.test/config?channel=test'])('requests YAML without identifiers from %s', async (endpoint) => {
+  const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response(good))
   vi.stubGlobal('fetch', fetcher)
-  const pending = requestConfiguration(config, lifetime.signal, {
-    anonymousId: () => 'home-id', userId: () => new Promise(() => {}),
-  })
-  lifetime.abort()
-  await expect(pending).resolves.toEqual({ kind: 'cancelled' })
-  expect(fetcher).not.toHaveBeenCalled()
+  expect((await requestConfiguration({ ...config, endpoint }, new AbortController().signal)).kind).toBe('success')
+  const [url, init] = fetcher.mock.calls[0]!
+  expect(url).toBe(endpoint)
+  expect(init.body).toBeUndefined()
+  expect(Object.fromEntries(new Headers(init.headers))).toEqual({ accept: 'application/yaml' })
 })
