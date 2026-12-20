@@ -10,23 +10,20 @@ The adapter sends extension fields and headers to its resolved `baseURL` outside
 
 | Location | Naming | Examples |
 |---|---|---|
-| HTTP field names | Lowercase kebab-case. User, Session, and compaction headers share the `x-deepseek-harness-` prefix with plugin headers. HTTP matches names case-insensitively. | `user-agent`, `x-deepseek-harness-session-id` |
+| HTTP field names | Lowercase kebab-case. Plugin headers use the `x-deepseek-harness-` prefix. HTTP matches names case-insensitively. | `user-agent`, `x-deepseek-harness-example` |
 | DeepSeek request-body extension fields | Snake case with the reserved `dsh_` prefix | `dsh_plugin_packages` |
 
 Each body extension owns its `version` independently. A version applies only to the object that contains it; no compatibility or ordering relationship exists between versions of different fields. JSON member order is not part of the protocol.
 
-The [`DeepSeekLlmApiExtensionRegistry`](../packages/llm/deepseek-llm-api-extensions/README.md) reserves one provider per top-level extension name. Empty or whitespace-padded names, duplicate registrations, and collisions with the base DeepSeek request fail before HTTP dispatch. Plugin headers use the `x-deepseek-harness-` prefix followed by hyphen-separated lowercase ASCII letters and digits. Registration rejects malformed names, duplicates, and the adapter’s built-in `user-id`, `session-id`, and `compact` names under that prefix. Values must contain visible ASCII characters, with spaces and tabs allowed only between them. The request omits any header whose value fails this check.
+The [`DeepSeekLlmApiExtensionRegistry`](../packages/llm/deepseek-llm-api-extensions/README.md) reserves one provider per top-level extension name. Empty or whitespace-padded names, duplicate registrations, and collisions with the base DeepSeek request fail before HTTP dispatch. Plugin headers use the `x-deepseek-harness-` prefix followed by hyphen-separated lowercase ASCII letters and digits. Registration rejects malformed names, duplicates, and the adapter’s reserved `user-id`, `session-id`, and `compact` names under that prefix. Values must contain visible ASCII characters, with spaces and tabs allowed only between them. The request omits any header whose value fails this check.
 
 ## Request headers
 
 | Header | Presence | Value |
 |---|---|---|
 | `user-agent` | Every provider HTTP request, including Files API operations | Application identity in `product/version (+url)` form, followed by `dsh-profile/<profile>` naming the booted profile, percent-encoded outside `tchar` and for `%` (for example `dsh-profile/desktop`, `dsh-profile/web`, `dsh-profile/sdk`); the default product is `deepseek-harness` |
-| `x-deepseek-harness-user-id` | Every authorized model request | The stable anonymous UUID for the resolved Harness home |
-| `x-deepseek-harness-session-id` | Model requests carrying a Session id | The exact request `sessionId` string |
-| `x-deepseek-harness-compact` | Model requests whose purpose is `compaction` | The literal string `1` |
 
-Credential failure happens before anonymous-user-id resolution, so an unauthorized request neither sends these headers nor creates the identity file. A direct request without a Session omits `x-deepseek-harness-session-id`. Session-title and Auto review requests have no additional purpose header; the ordinary Session-id rule still applies when one carries a `sessionId`.
+The adapter omits the reserved user id, Session id and compaction headers for both authentication methods, including retries and custom endpoints.
 
 ## Body-extension transaction
 
@@ -71,4 +68,4 @@ An enabled inventory with no qualifying entries sends `packages: []`; disabling 
 
 ## Exposure and receiver requirements
 
-Headers identify the application version, anonymous Harness home and requesting Session when available. The inventory exposes package names and versions. Receivers process extensions by field name and version, preserve distinct package versions and ignore unknown members and JSON member order.
+The user agent identifies the application version and profile. The inventory exposes package names and versions. Receivers process extensions by field name and version, preserve distinct package versions and ignore unknown members and JSON member order.

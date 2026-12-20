@@ -18,7 +18,6 @@ import SessionStore from '@deepseek-ai/dsh-session-store'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
 import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
 import * as DeepSeekPluginPackageInventory from '@deepseek-ai/dsh-plugin-package-inventory-deepseek'
 import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
@@ -237,14 +236,12 @@ describe('llm-deepseek real dynamic composition', () => {
     await assemble(ctx, { ...options, purpose: 'compaction' })
 
     for (const headers of server.headers) {
-      expect(headers).toMatchObject({
-        'x-deepseek-harness-session-id': child.id,
-      })
+      expect(headers).not.toHaveProperty('x-deepseek-harness-session-id')
       expect(headers).not.toHaveProperty('x-deepseek-harness-session-type')
       expect(headers).not.toHaveProperty('x-deepseek-harness-subagent-parent-session-id')
     }
     expect(server.headers[0]).not.toHaveProperty('x-deepseek-harness-compact')
-    expect(server.headers[1]?.['x-deepseek-harness-compact']).toBe('1')
+    expect(server.headers[1]).not.toHaveProperty('x-deepseek-harness-compact')
     for (const body of server.requests) expect(body).not.toHaveProperty('dsh_session_log')
   })
 
@@ -287,7 +284,7 @@ describe('llm-deepseek real dynamic composition', () => {
     expect(ctx.settings.describe().map(entry => entry.ns)).toContain(NS)
     await assemble(ctx, { model: 'deepseek-v4-flash', messages: [] })
     expect(serverA.headers[0]?.['x-api-key']).toBe('boot-key')
-    expect(serverA.headers[0]?.['x-deepseek-harness-user-id']).toBe(getOrCreateAnonymousUserId())
+    expect(serverA.headers[0]).not.toHaveProperty('x-deepseek-harness-user-id')
 
     // External edits, exactly as a user or the web UI would leave them on disk.
     await writeFile(settingsPath, JSON.stringify([{ id: NS, config: { baseURL: serverB.url } }]))
