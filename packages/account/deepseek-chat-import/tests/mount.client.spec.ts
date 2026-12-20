@@ -85,7 +85,6 @@ it('uploads within the limit, refreshes the Session list, and withdraws both con
   const b = await fixture()
   const dispose = await mountImport(b.ctx, contribution)
   expect(b.ctx.slots.spec('settings.general.group.data.item')).toEqual({ kind: 'list', scope: 'root' })
-  // Order 92 places the row after the Session-log upload row (90) of the Data management group.
   expect(b.ctx.slots.entries('settings.general.group.data.item').map(entry => [entry.options.id, entry.options.order, entry.locale]))
     .toEqual([['deepseek-chat-import', 92, 'deepseekChatImport']])
   answer({ ok: true, value: RESULT })

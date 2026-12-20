@@ -27,7 +27,6 @@ import { profileComposition } from '../../../settings/settings/tests/profile-com
 import { type SessionId } from '@deepseek-ai/dsh-session'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import DeepSeekLlmApiExtensionRegistry from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import * as SessionLogDeepSeek from '@deepseek-ai/dsh-session-log-deepseek'
 import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import { DeepSeekAdapter } from '../src/adapter.ts'
 import { object } from '../src/replay.ts'
@@ -696,7 +695,6 @@ it.each([
   await ctx.plugin(SessionStore)
   await ctx.plugin(MemorySessionDataService)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
-  await ctx.plugin(SessionLogDeepSeek, { enabled: false })
   await ctx.plugin(DeepSeekAuth)
   await ctx.plugin(expected === 'account-token' ? AccountProvider : Messages, { baseURL })
   const parent = await createLiveSession(ctx, { id: brandString<SessionId>('credential-endpoint-parent') })
@@ -713,8 +711,8 @@ it.each([
   await assemble(ctx.llm.stream(options({ provider: expected === 'account-token' ? 'deepseek-account' : 'deepseek-official', sessionId: child.id })))
   expect(request).toHaveBeenCalledOnce()
   const headers = new Headers(request.mock.calls[0]?.[1]?.headers)
-  expect(headers.get('x-deepseek-harness-session-type')).toBe('subagent')
-  expect(headers.get('x-deepseek-harness-subagent-parent-session-id')).toBe(parent.id)
+  expect(headers.get('x-deepseek-harness-session-type')).toBeNull()
+  expect(headers.get('x-deepseek-harness-subagent-parent-session-id')).toBeNull()
 })
 
 it('keeps the route credential when a registered header reuses its name', async () => {
