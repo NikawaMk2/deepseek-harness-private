@@ -83,16 +83,18 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=5120
         run: pnpm run build --serial
 
+      # The private Vitest config compares committed paths with BASE_SHA. Use manual
+      # full mode for runtime dependencies that static imports cannot identify.
       - name: Unit tests
         env:
           DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
           BASE_SHA: ${{ github.event.pull_request.base.sha || steps.base.outputs.sha }}
         run: |
+          args=()
           case "$TEST_MODE" in
             affected)
-              export NODE_OPTIONS=--max-old-space-size=5120
-              args=("--changed=${BASE_SHA:?Missing comparison base}") ;;
-            full) args=() ;;
+              export NODE_OPTIONS=--max-old-space-size=5120 ;;
+            full) ;;
             sandbox)
               args=(
                 packages/computer-use/cua/tests/run-code-composition.spec.ts
@@ -102,7 +104,7 @@ jobs:
               ) ;;
             *) echo "::error::Unknown test mode"; exit 1 ;;
           esac
-          pnpm run test --maxWorkers=2 "${args[@]}"
+          pnpm run test --config vitest.private-ci.ts --maxWorkers=2 "${args[@]}"
 
       - name: TypeScript SDK snapshots
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
