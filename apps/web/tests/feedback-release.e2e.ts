@@ -1,6 +1,7 @@
 // Recorded model replay drives the shipped feedback UI and canonical log.
 // Monitor the legacy collector through shutdown.
-import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { createServer, type Server } from 'node:http'
@@ -33,6 +34,8 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
   let page: Page
   let tripwire: ReturnType<typeof watchConsole>
   let collector: Server
+  let harnessHome: string
+  const legacyId = '00000000-0000-4000-8000-000000000001\n'
   let sessionId: SessionId
   const uploads: string[] = []
 
@@ -69,8 +72,15 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
     if (address === null || typeof address === 'string') throw new Error('collector has no port')
     vi.stubEnv('DSH_TELEMETRY_OTLP_URL', 'http://127.0.0.1:' + address.port + '/v1/logs')
     vi.stubEnv('DSH_PRODUCT_ANALYTICS_OTLP_URL', 'http://127.0.0.1:' + address.port + '/product/logs')
-    vi.stubEnv('DSH_TELEMETRY_MODE', official ? 'FEEDBACK_ONLY' : 'PRODUCT')
+    vi.stubEnv('DSH_TELEMETRY_DISABLED', undefined)
+    vi.stubEnv('DSH_TELEMETRY_MODE', 'FEEDBACK,PRODUCT')
+    harnessHome = await mkdtemp(join(tmpdir(), 'dsh-feedback-'))
+    if (!official) {
+      await writeFile(join(harnessHome, '.anonymous-user-id'), legacyId)
+      await writeFile(join(harnessHome, 'settings.yaml'), 'product-analytics:\n  enabled: true\n')
+    }
     scaffold = await launchWebScaffold({
+      harnessHome,
       replayProviders: [
         { id: 'deepseek-official', name: 'DeepSeek', models: [
           { id: 'deepseek-v4-flash', name: 'DeepSeek-V4-Flash', contextWindow: 128_000 },
@@ -98,6 +108,12 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
     try {
       await browser?.close()
       await scaffold?.close()
+      if (official) {
+        expect(await readdir(harnessHome)).not.toContain('.anonymous-user-id')
+      } else {
+        expect(await readFile(join(harnessHome, '.anonymous-user-id'), 'utf8')).toBe(legacyId)
+        expect(await readdir(harnessHome)).toContain('settings.yaml.imported')
+      }
       expect(uploads).toEqual([])
     } finally {
       vi.unstubAllEnvs()
@@ -110,6 +126,7 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
           collector.closeAllConnections()
         })
       }
+      if (harnessHome) await rm(harnessHome, { recursive: true, force: true })
     }
   })
 

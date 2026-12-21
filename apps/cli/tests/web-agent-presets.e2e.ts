@@ -125,8 +125,8 @@ async function bootWeb(
     // Fixed Session IDs must stay inside this boot's temporary profile root.
     { id: 'session-persistence-jsonl', config: { root: join(profileHome, 'sessions') } },
     { id: 'attachment-local', config: { dshHome: profileHome } },
-    // Host rows with side effects outside this process: a bound port, a served
-    // asset tree, a telemetry exporter. `api-gateway` and `directory-picker`
+    // Host rows with side effects outside this process: a bound port and a served
+    // asset tree. `api-gateway` and `directory-picker`
     // stay ENABLED on purpose — the api-proxy is the host row that injects
     // `subagents`, `workspace`, and the rest of the agent plane, so disabling
     // it would hide exactly the breakage this file exists to catch: a service

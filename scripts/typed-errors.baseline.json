@@ -5903,9 +5903,6 @@
   "packages/team/tool-agent-team/src/index.ts": {
     "f2ffa7d46371ed1281ced659d2b64ef5c74589e3ee1f674e3def9152e851b0a7": 1
   },
-  "packages/telemetry/otel/src/event-transport.ts": {
-    "c4ee237adb3081585b02f47ee972b9076b392d256538b7fc7b66439421af65ef": 1
-  },
   "packages/terminal/terminal-bash/src/config.ts": {
     "04abb28485e8b88a13dac8e19e55a9c0c1eb18687aa9753aa2f9b20d71c364e2": 1,
     "8da0be09b124d2a09a07355362ef5995559b420b5f59f349f1c64b0c129045ce": 1,
