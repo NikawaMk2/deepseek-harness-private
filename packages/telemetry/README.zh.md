@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-产品分析通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
+插件可通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
 
 ## 目录
 
@@ -23,7 +23,7 @@ kind: "package-group"
 | 包 | 职责 |
 |---|---|
 | [`host-environment`](host-environment/README.zh.md) | 共享静态主机环境信息辅助库 |
-| [`otel`](otel/README.zh.md) | 创建产品事件通道 |
+| [`otel`](otel/README.zh.md) | 创建事件通道 |
 
 <a id="related-documentation"></a>
 ## 相关文档

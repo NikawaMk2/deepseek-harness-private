@@ -14,10 +14,17 @@ import { builtHost, prepareDesktopHome } from './harness.ts'
 afterEach(() => { vi.unstubAllEnvs() })
 
 async function mockPlatform() {
+  const productUpload = vi.fn()
   let origin = ''
   let init: Record<string, string> = {}
   let failExchange = false
   const server = createServer((req, res) => {
+    if (req.url === '/product/logs') {
+      productUpload()
+      req.resume()
+      res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+      return
+    }
     // The real Host composition identifies every Platform request with the five client headers.
     const expected = {
       'x-client-bundle-id': '', 'x-client-platform': process.platform === 'win32' ? 'desktop-win' : 'desktop-mac',
@@ -65,7 +72,7 @@ async function mockPlatform() {
   if (address === null || typeof address === 'string') throw new Error('missing mock listener')
   origin = `http://127.0.0.1:${String(address.port)}`
   return {
-    origin,
+    origin, productUpload,
     failExchange: (value: boolean) => { failExchange = value },
     callback: () => `${init.redirect_uri}?code=test&state=${init.state}`,
     close: () => new Promise<void>((resolve) => { server.close(() => { resolve() }); server.closeAllConnections() }),
@@ -79,6 +86,8 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
     const platform = await mockPlatform()
     try {
       const { home, project, paths } = await prepareDesktopHome(root)
+      vi.stubEnv('DSH_TELEMETRY_MODE', 'PRODUCT')
+      vi.stubEnv('DSH_PRODUCT_ANALYTICS_OTLP_URL', platform.origin + '/product/logs')
       const nodeBin = join(root, 'runtime/primary-runtime/dependencies/node/bin')
       mkdirSync(nodeBin, { recursive: true })
       cpSync(process.execPath, join(nodeBin, process.platform === 'win32' ? 'node.exe' : 'node'))
@@ -143,6 +152,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
         "process.on('message', message => { if (message?.type === 'shutdown') setInterval(() => {}, 1000) })")}`)
       await restart()
       await host!.stop(true)
+      expect(platform.productUpload).not.toHaveBeenCalled()
     } finally {
       await host?.stop()
       await platform.close()

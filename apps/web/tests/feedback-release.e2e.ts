@@ -68,10 +68,9 @@ describe.each(MODE === 'record' ? ['deepseek-official'] : ['deepseek-official', 
     const address = collector.address()
     if (address === null || typeof address === 'string') throw new Error('collector has no port')
     vi.stubEnv('DSH_TELEMETRY_OTLP_URL', 'http://127.0.0.1:' + address.port + '/v1/logs')
-    const telemetryMode = official ? 'FEEDBACK_ONLY' : 'FEEDBACK'
-    vi.stubEnv('DSH_TELEMETRY_MODE', telemetryMode)
+    vi.stubEnv('DSH_PRODUCT_ANALYTICS_OTLP_URL', 'http://127.0.0.1:' + address.port + '/product/logs')
+    vi.stubEnv('DSH_TELEMETRY_MODE', official ? 'FEEDBACK_ONLY' : 'PRODUCT')
     scaffold = await launchWebScaffold({
-      telemetryMode,
       replayProviders: [
         { id: 'deepseek-official', name: 'DeepSeek', models: [
           { id: 'deepseek-v4-flash', name: 'DeepSeek-V4-Flash', contextWindow: 128_000 },

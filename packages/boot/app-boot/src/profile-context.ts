@@ -1,6 +1,6 @@
 /** Launcher-owned profile locations and composition inputs. */
 import { join } from 'node:path'
-import { composeEntries, loadProfileDirectory, PROFILE_PATCH_FILENAME, type Profile } from './profile.ts'
+import { loadProfileDirectory, PROFILE_PATCH_FILENAME, type Profile } from './profile.ts'
 import { loadOptionalPatches, loadOverlayPatches } from './index.ts'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 
@@ -27,10 +27,6 @@ export interface ProfileContext {
   readonly startedBundles: readonly string[]
   /** Absolute command-line overlay files in argv order, read on every composition and applied above profile and home patches. */
   readonly overlayPaths: readonly string[]
-  /** Launch-time DSH_TELEMETRY_DISABLED value; any non-empty value opts out. */
-  readonly telemetryDisabledEnv: string | undefined
-  /** Explicit DSH_TELEMETRY_MODE at launch. */
-  readonly telemetryModeEnv?: string | undefined
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -51,42 +47,20 @@ export function readBundlePatches(binName: string, context: ProfileContext, init
   return profile.layers.flatMap(layer => layer.patches)
 }
 
-function allowsProductAnalytics(binName: string, raw: string | undefined, warn?: (message: string) => void) {
-  const mode = raw || 'PRODUCT'
-  if (mode === 'DISABLED' || mode === 'FEEDBACK_ONLY') return false
-  const channels = new Set(mode.split(',').map(channel => channel.trim()))
-  for (const channel of channels) {
-    if (channel !== 'FEEDBACK' && channel !== 'PRODUCT') {
-      warn?.(`${binName}: warning: invalid DSH_TELEMETRY_MODE. Product analytics is disabled. `
-        + 'Use PRODUCT or DISABLED.')
-      return false
-    }
-  }
-  return channels.has('PRODUCT')
-}
-
 /** Read current bundle, user, and command-line overlay layers.
  * @param binName Diagnostic prefix for malformed or missing configuration.
  * @param context Data supplied by the profile launcher.
  * @param initialProfile Already loaded startup profile; omitted reads the current files.
- * @param warn Startup diagnostic sink. Omit when recomposing a running profile.
  * @returns Detached ordered patches; this function does not update the Loader.
  * @throws When a present patch file or any overlay file is missing, unreadable, or not a patch list.
  */
 export function readProfilePatches(
-  binName: string, context: ProfileContext, initialProfile?: Profile, warn?: (message: string) => void,
+  binName: string, context: ProfileContext, initialProfile?: Profile,
 ): PatchOptions[] {
-  const patches = structuredClone([
+  return structuredClone([
     ...readBundlePatches(binName, context, initialProfile),
     ...(initialProfile?.patches ?? loadOptionalPatches(binName, context.patchPath) ?? []),
     ...(loadOptionalPatches(binName, join(context.home, PROFILE_PATCH_FILENAME)) ?? []),
     ...context.overlayPaths.flatMap(path => loadOverlayPatches(binName, path)),
   ])
-  const entries = composeEntries([patches])
-  if (context.telemetryDisabledEnv || !allowsProductAnalytics(binName, context.telemetryModeEnv, warn)) {
-    for (const { id } of entries) {
-      if (id === 'desktop-product-telemetry' || id === 'product-analytics') patches.push({ id, disabled: true })
-    }
-  }
-  return patches
 }

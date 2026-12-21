@@ -2,7 +2,7 @@
 
 [English](otel.md) | 中文
 
-产品分析通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
+插件可通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
 
 调用方负责配置和关闭通道。挂载服务本身不会创建连接或启动探测。
 

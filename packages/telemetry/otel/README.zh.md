@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-产品分析通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
+插件可通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
 
 ## 目录
 
@@ -59,7 +59,6 @@ shell 实现与版本来自对执行器实际启动的可执行文件进行的�
 ## 进一步探索
 
 - [OTel 子系统](../../../docs/subsystems/otel.zh.md) — 服务职责与 API。
-- [产品适配器](../../host/product-telemetry-otel/README.zh.md) — 显式埋点策略和配置。
 
 - [Shell 执行器 seam](../../shell/shell/README.zh.md) — 版本探测使用的程序身份。
 - [沙箱提供方](../../sandbox/sandbox/README.zh.md) — 已选后端描述。

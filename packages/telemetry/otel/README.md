@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Product analytics uses `ctx.otel.createEventReporter(options)` to create an independent event channel with its own queue and exporter.
+Plugins can use `ctx.otel.createEventReporter(options)` to create an independent event channel with its own queue and exporter.
 
 ## Table of Contents
 
@@ -59,7 +59,6 @@ Shell implementation and version come from a bounded version invocation of the e
 ## Further Exploration
 
 - [OTel subsystem](../../../docs/subsystems/otel.md) — service ownership and API.
-- [Product adapter](../../host/product-telemetry-otel/README.md) — explicit analytics policy and configuration.
 
 - [Shell executor seam](../../shell/shell/README.md) — the program identity used by the version probe.
 - [Sandbox provider](../../sandbox/sandbox/README.md) — selected backend descriptions.
