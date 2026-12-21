@@ -1282,9 +1282,6 @@
     "e03b42323a885a738c973e7a29dc73dc20718d78dec711fb9283b6e2eeb21421": 1,
     "fd36a9f5053d73524836727756630cbe9414f8b5506f059964e31c8732d83ba4": 1
   },
-  "packages/client/product-analytics/src/client/index.ts": {
-    "20f7bc034709f0b91cb57df13e0e25d330ce7464a5a00d4c6a72ff6166abe4ea": 1
-  },
   "packages/client/resources/src/client/resources.ts": {
     "265ec40586bfe622fb62744e3521853b98512404dc6c984b2e9b04a583b5d306": 1
   },
@@ -4572,13 +4569,6 @@
     "96efcf030e75f52f1c46e58fd90e5fd454e8cb5acf5ef20829b4558346485204": 1,
     "a86bc7566f7b4b1a113e321ba118b9c0507768dd632a531b7dc9904d54a32e94": 1,
     "c16c5d8523241864b2c9110edfa6c50ccba3c5a00527f0420c15b4dbb2a1598a": 1
-  },
-  "packages/host/product-telemetry-otel/src/index.ts": {
-    "3ca27c8f705c846f5f84fc278447c5a5dd7af7307e942514870d27821bbddf1d": 1,
-    "48531f76c5cd05c1c58901dc74b8f290b3dd849749e73524b01a0b88a8753f1a": 1,
-    "901d6cb441da57e628f7c0faf93665abe19c2c1a5ecc8eae61d05f969053a07c": 1,
-    "9c85b23c468733918c3355a1ebbb5b28ba94fd6d3ed1de840647faf2fafd6bb9": 1,
-    "d1820b0798f3111d7d8fe8bdc3c79a2f614ea81ca7f419574aa702c8bfd92968": 1
   },
   "packages/host/webserver/src/index.ts": {
     "2346a392cd81c99cf645c9ce7ef4b6d352ad79019a51916f70fe3e42aca57370": 1,

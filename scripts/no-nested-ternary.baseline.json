@@ -2497,9 +2497,6 @@
   "packages/host/open-in-app/tests/launch-detached.spec.ts": {
     "f56c66525e465a91d8ddf23e7dd2ed23ee6c134aceb1ff1479a15288d0974118": 1
   },
-  "packages/host/product-telemetry-otel/src/index.ts": {
-    "85cb71587bdc8f830c259d7542d0a9900dc9b98aa3132e1f3e1db9db151d077b": 1
-  },
   "packages/host/webserver/src/index.ts": {
     "e0e276ef12b4b01011e5d76cd3822c5b631558172d78e063cc82ada0513a708a": 1
   },

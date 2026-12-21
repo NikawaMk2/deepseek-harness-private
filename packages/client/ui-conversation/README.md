@@ -7,8 +7,6 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
-Desktop and Web interactions follow the [product analytics policy](../product-analytics/README.md).
-
 ## Summary
 
 `ui-conversation` owns target-neutral Conversation assembly and the shared browser shell. It consumes Session Controller `SessionEventLikeEntry` feeds, exposes React-free registries and per-Session bindings through `ctx.uiConversation`, and contributes the `useConversation`, `useInput`, and `inputActions` standard props through `ctx.uiSession`. It also owns the per-session durable image URL cache: `ctx.uiConversation.imageUrl(sessionId, attachment)` resolves one Gateway-authorized browser URL per attachment and revokes it with the Session binding, so every Conversation target shares one `session.attachment` read. Concrete targets such as Chat are separate packages that register their own Definitions, snapshot builders, Views, and renderers.
@@ -259,7 +257,6 @@ Serialization of the empty retry message depends on the adapter. Prefix reuse de
 - **Document file drops are not routed** — every mounted attachment view handles a document-level file drop, so with a continuable subagent chat open in the right Sidebar one drop adds the files to both composers; only window pastes pass through the single paste route.
 - **A failing Definition costs a full replay per publication** — after an incremental flush fails, the assembler replays the complete loaded window to keep the views correct. A Definition that fails on every update therefore replays the whole window on each publication until its owner fixes it ([window update paths](../../../docs/subsystems/conversation.md#window-update-paths)).
 - **Prompt recall reads loaded history as plain text** — only prompts already in the Client event window are recalled, so older pages are reachable only after they load. Recall restores the prompt's text blocks: reference chips return as their mention text, quotes as their Markdown, and attachments are not restored. Prompts without text, such as an attachment-only submission, are skipped, and commands record no user prompt, so neither is recalled. A failed submission is not recalled because it never entered the log; the draft keeps it instead.
-
 
 <a id="dev-note"></a>
 ### Dev Note

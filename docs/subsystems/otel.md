@@ -2,7 +2,7 @@
 
 English | [中文](otel.zh.md)
 
-Product analytics uses `ctx.otel.createEventReporter(options)` to create an independent event channel with its own queue and exporter.
+Plugins can use `ctx.otel.createEventReporter(options)` to create an independent event channel with its own queue and exporter.
 
 Consumers configure and shut down their channels. Mounting the service opens no connection and starts no probes.
 

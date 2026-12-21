@@ -434,8 +434,6 @@ export interface LaunchOptions {
     default: string
     definitions?: import('@deepseek-ai/dsh-agent-preset-registry').PresetDefinition[]
   }
-  /** Launch mode supplied to the profile composer. */
-  telemetryMode?: string
   /**
    * Browse through a trusted non-loopback hostname that the browser resolves
    * to loopback (for example `*.localhost`). The test server stays bound to
@@ -801,7 +799,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
         ...options.profile?.packageManager === undefined ? {} : { packageManager: options.profile.packageManager },
         cwd: workspaceCwd, home: harnessHome,
         startedBundles: loadProfileDirectory('dsh', profileDir, INSTALL_ANCHOR).layers.map(layer => layer.packageName),
-        overlayPaths: [overlayPath], telemetryDisabledEnv: undefined, telemetryModeEnv: options.telemetryMode,
+        overlayPaths: [overlayPath],
       }
       // HMR gates file-driven reloads on application readiness, which the
       // launcher commits after boot; this direct harness is ready at once.

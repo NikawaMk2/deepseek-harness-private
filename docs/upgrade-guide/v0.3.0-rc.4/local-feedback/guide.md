@@ -13,7 +13,7 @@ Feedback previously triggered an upload of Session history. Ratings and remarks 
 
 ## Migration
 
-1. Remove patches targeting `session-telemetry-otel` from profile and home `application.patch.yml` files and command-line overlays.
+1. Remove patches targeting `session-telemetry-otel` from profile and home `cordis.patch.yml` files and command-line overlays.
 2. Remove dependencies on `@deepseek-ai/dsh-session-telemetry` and `@deepseek-ai/dsh-session-telemetry-otel`, calls to `otel.createSessionLogReporter` and `resolveTelemetryPatch`, and parsing of the anonymous ID.
-3. Remove `DSH_TELEMETRY_OTLP_URL`. For product analytics, use `DSH_TELEMETRY_MODE=PRODUCT` or `DISABLED`. Legacy `FEEDBACK` and `FEEDBACK_ONLY` alone keep product analytics disabled.
+3. Remove `DSH_TELEMETRY_OTLP_URL`.
 4. Run `/feedback test` and check that the acknowledgement identifies the local Session log.
