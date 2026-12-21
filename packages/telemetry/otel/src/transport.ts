@@ -1,8 +1,8 @@
-/** Explicit OTLP JSON transport for feedback-authorized Session logs. */
-import { createOtlpHttpExportDelegate, createOtlpHttpExporterMetrics, getSharedConfigurationFromEnvironment, httpAgentFactoryFromOptions } from '@opentelemetry/otlp-exporter-base/node-http'
-import { type ExporterMetrics, getSharedConfigurationDefaults, mergeOtlpSharedConfigurationWithDefaults, OTLPExporterBase, type OTLPExporterNodeConfigBase } from '@opentelemetry/otlp-exporter-base'
-import { JsonLogsSerializer, LogsExporterMetricsHelper } from '@opentelemetry/otlp-transformer'
-import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-logs'
+/** Explicit OTLP JSON transport for product events. */
+import { type createOtlpHttpExportDelegate, createOtlpHttpExporterMetrics, getSharedConfigurationFromEnvironment, httpAgentFactoryFromOptions } from '@opentelemetry/otlp-exporter-base/node-http'
+import { type ExporterMetrics, getSharedConfigurationDefaults, mergeOtlpSharedConfigurationWithDefaults, type OTLPExporterNodeConfigBase } from '@opentelemetry/otlp-exporter-base'
+import { LogsExporterMetricsHelper } from '@opentelemetry/otlp-transformer'
+import type { ReadableLogRecord } from '@opentelemetry/sdk-logs'
 
 /** `otel.component.type` reported by OTLP HTTP log exporter self-observability metrics. */
 const OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE = 'otlp_http_log_exporter'
@@ -16,16 +16,6 @@ const OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE = 'otlp_http_log_exporter'
 export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, 'selfObsMeterProvider'> & {
   /** Full HTTP(S) logs destination. */
   url: string
-}
-
-/**
- * Create an SDK JSON exporter without inheriting another collector's headers or TLS identity.
- * @param options - explicit endpoint, headers, agent, and SDK transport settings.
- * @returns the exporter owned by one independent log pipeline.
- */
-export function createLogExporter(options: LogExporterOptions): LogRecordExporter {
-  return new OTLPExporterBase(createOtlpHttpExportDelegate(
-    logTransportOptions(options), JsonLogsSerializer, OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE, LogsExporterMetricsHelper, undefined))
 }
 
 /**

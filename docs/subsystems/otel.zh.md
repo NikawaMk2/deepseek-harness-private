@@ -2,11 +2,9 @@
 
 [English](otel.md) | 中文
 
-[OTel 插件](../../packages/telemetry/otel/README.zh.md) 注册 `ctx.otel`，作为独立普通事件通道和 Session 日志通道的共享工厂，并持有缓存的执行环境快照。它持有传输、SDK 聚合与本地 shell 与沙箱探测缓存。业务调用方注入服务，显式提供传输、resource 和 scope 选项，并负责返回通道的关闭。
+产品分析通过 `ctx.otel.createEventReporter(options)` 创建独立的事件通道。每个通道有自己的队列和导出器。
 
-UI 反馈通过现有 Remote API 到达 Session 反馈服务。记录反馈后，Session 适配器才获得规范日志前缀的捕获授权，完成脱敏后通过 OTel 通道上报。普通产品调用方通过产品适配器提交选定字段。共享服务没有自动身份或采集策略：快照调用只读取本地事实并启动自身的有界探测，通道之间不共享队列或请求。
-
-[产品适配器](../../packages/host/product-telemetry-otel/README.zh.md) 和 [Session 适配器](../../packages/session/session-telemetry-otel/README.zh.md) 保留各自部署配置及销毁期限。通道关闭后调用方不得复用。只挂载 OTel 服务不会分配 provider、transport 或探测。
+调用方负责配置和关闭通道。挂载服务本身不会创建连接或启动探测。
 
 ## 执行环境快照
 
@@ -64,14 +62,6 @@ Shared transport provider. Mounting creates no queue, identity, or network conne
  * @returns the caller-owned channel; no state is shared with other channels.
  */
 createEventReporter(options: EventLogOptions): EventLogReporter
-
-/**
- * Create an independent byte-bounded Session-log channel.
- * Authorization and redaction precede reporting; the consumer owns shutdown and its outer deadline.
- * @param options - transport, scope, resource, queue, and diagnostic settings selected by the consumer.
- * @returns the caller-owned channel, preserving complete accepted events within the request byte ceiling.
- */
-createSessionLogReporter(options: SessionLogOptions): SessionLogReporter
 
 /**
  * Read settled shell and sandbox facts without waiting for background probes.

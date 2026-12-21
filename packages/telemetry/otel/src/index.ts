@@ -1,10 +1,9 @@
-/** Cordis entry for independent ordinary-event and Session-log OTLP channels. */
+/** Cordis entry for independent event OTLP channels. */
 import { Context, Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type { Session } from '@deepseek-ai/dsh-session'
 import { EventLogReporter, type EventLogOptions } from './event-log.ts'
 import { ExecutionEnvironmentCollector } from './execution-environment.ts'
-import { SessionLogReporter, type SessionLogOptions } from './session-log.ts'
 import type { ExecutionEnvironmentSnapshot } from './types.ts'
 
 export type * from './types.ts'
@@ -49,14 +48,6 @@ export default class OTel extends Service {
   createEventReporter(options: EventLogOptions): EventLogReporter { return new EventLogReporter(options) }
 
   /**
-   * Create an independent byte-bounded Session-log channel.
-   * Authorization and redaction precede reporting; the consumer owns shutdown and its outer deadline.
-   * @param options - transport, scope, resource, queue, and diagnostic settings selected by the consumer.
-   * @returns the caller-owned channel, preserving complete accepted events within the request byte ceiling.
-   */
-  createSessionLogReporter(options: SessionLogOptions): SessionLogReporter { return new SessionLogReporter(options) }
-
-  /**
    * Read settled shell and sandbox facts without waiting for background probes.
    * @param session - Session whose sandbox policy and working directory apply; absent for agentless calls.
    * @returns currently available facts; unsettled or unavailable members stay omitted.
@@ -77,6 +68,4 @@ export default class OTel extends Service {
 }
 
 export type { EventLogOptions, OTelEventRecord, OTelEventScalar, EventLogReporter } from './event-log.ts'
-export type { SessionLogProcessorOptions, SessionLogOptions, SessionLogReporter } from './session-log.ts'
-export type { SessionLogBatch, SessionLogBatchEvent, SessionLogBatchSessionFacts } from './session-log-batch.ts'
 export type { LogExporterOptions } from './transport.ts'

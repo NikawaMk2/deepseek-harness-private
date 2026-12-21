@@ -646,7 +646,7 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
     expect(scaffold.ctx.commands.list(commandHandle.agent)).toContainEqual({
       definitionId: '@deepseek-ai/dsh-command-feedback',
       name: 'feedback',
-      description: 'Record feedback about this session',
+      description: 'Record feedback in the local session log',
       input: { hint: '<text>' },
     })
   } finally {

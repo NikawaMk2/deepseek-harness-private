@@ -97,7 +97,7 @@ export function FeedbackDialog({
             disabled={state.submitting}
             onClick={onSubmit}
           >
-            {state.submitting ? t('submitting') : t('submit')}
+            {state.submitting ? t('dialog.saving') : t('save')}
           </Button>
         )}
       >

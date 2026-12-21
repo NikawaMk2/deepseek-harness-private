@@ -2,11 +2,9 @@
 
 English | [中文](otel.zh.md)
 
-The [OTel plugin](../../packages/telemetry/otel/README.md) registers `ctx.otel`, a shared factory for independent ordinary-event and Session-log channels and the owner of cached execution-environment snapshots. It owns transport, SDK batching, and local shell/sandbox probe caches. Business consumers inject the service, supply explicit transport/resource/scope options, and own each returned channel's shutdown.
+Product analytics uses `ctx.otel.createEventReporter(options)` to create an independent event channel with its own queue and exporter.
 
-UI feedback reaches the Session feedback services through their existing Remote APIs. Feedback recording authorizes the Session adapter's canonical-prefix capture and redaction before it reports through an OTel channel. Ordinary product consumers submit selected fields through the product adapter. The shared service has no automatic identity or capture policy: snapshot calls read local facts and start only their own bounded probes, while channels never share queues or requests.
-
-The [product adapter](../../packages/host/product-telemetry-otel/README.md) and [Session adapter](../../packages/session/session-telemetry-otel/README.md) retain their deployment configuration and disposal deadlines. Consumers must not reuse a channel after shutdown. Mounting only the OTel service allocates no provider, transport, or probe.
+Consumers configure and shut down their channels. Mounting the service opens no connection and starts no probes.
 
 ## Execution environment snapshots
 
@@ -64,14 +62,6 @@ Shared transport provider. Mounting creates no queue, identity, or network conne
  * @returns the caller-owned channel; no state is shared with other channels.
  */
 createEventReporter(options: EventLogOptions): EventLogReporter
-
-/**
- * Create an independent byte-bounded Session-log channel.
- * Authorization and redaction precede reporting; the consumer owns shutdown and its outer deadline.
- * @param options - transport, scope, resource, queue, and diagnostic settings selected by the consumer.
- * @returns the caller-owned channel, preserving complete accepted events within the request byte ceiling.
- */
-createSessionLogReporter(options: SessionLogOptions): SessionLogReporter
 
 /**
  * Read settled shell and sandbox facts without waiting for background probes.

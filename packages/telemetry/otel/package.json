@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-otel",
-  "description": "Cordis service for independent ordinary-event and byte-bounded Session-log OTLP channels",
+  "description": "Cordis service for independent OTLP event channels",
   "version": "0.3.0-rc.4",
   "publishConfig": {
     "access": "public"

@@ -212,9 +212,7 @@ type FeedbackCategory =
 
 ```ts type-equiv
 /**
- * One recorded human remark about a Session. Both members are optional: a
- * submission with neither still records that the human asked for the
- * Session to be reviewed, which is what authorizes log delivery.
+ * A Session remark can contain text, a category, both, or neither.
  */
 interface FeedbackRecord {
   /** Free-text remark with surrounding whitespace removed; never empty when present. */
@@ -277,7 +275,7 @@ fork 种子可以包含父 Session 的反馈事件，但 payload 保留父级 `s
 
 插件释放会关闭操作接纳，并排空已进入各 Session 队列的工作。
 
-记录反馈不会触发模型请求。模型请求不附带会话日志。[OTel 后端](../../packages/session/session-telemetry-otel/README.zh.md)可按配置发送截至该反馈的会话日志。命令确认仅表示反馈已记录。
+评价、评分、修改和撤回都记录在 Host 的本地 Session 日志中，不会触发模型请求或上传会话历史。
 
 ## Web 界面
 
@@ -292,7 +290,7 @@ fork 种子可以包含父 Session 的反馈事件，但 payload 保留父级 `s
 ## 边界与限制
 
 - 操作队列仅在进程内生效；跨进程并发写入的排除由 Session 所有权负责。
-- 删除只移除当前条目，不会抹除 append-only 日志或已投递后缀中的早先备注。
+- 删除只移除当前条目，不会抹除 append-only 日志中的早先备注。
 - 服务无法解析的 Session id 会让 `list`、`put` 与 `delete` reject，而不是返回业务结果；`list` 没有消息反馈业务失败码。
 - 投影保留每个可评分 assistant 消息 id 与每个当前条目；没有条目数或聚合字节上限。`maxNoteBytes` 只限制每条备注。
 - Host 约定不记录已认证的 actor 或审计身份，因此假设调用方边界可信。
@@ -303,7 +301,7 @@ fork 种子可以包含父 Session 的反馈事件，但 payload 保留父级 `s
 
 ## 导出日志中的反馈
 
-本节面向从导出日志中筛选已评价 Session 的使用方。记录字段以及哪些反馈释放日志前缀由 [OTel 后端](../../packages/session/session-telemetry-otel/README.zh.md#use-this-package)负责；去重由[会话遥测子系统](session-telemetry.zh.md)负责，导出的 `data` 与权威日志的差异由[脱敏 waterfall](session-telemetry.zh.md#session-telemetryrecord--waterfall)负责。反馈特有的 `data` 字段如下：
+反馈事件的 `data` 字段如下。
 
 | 事件 | 评价对象 | `data` | 含义 |
 |---|---|---|---|
@@ -317,7 +315,7 @@ fork 种子可以包含父 Session 的反馈事件，但 payload 保留父级 `s
 2. 在同一 Session 内，`feedback/message-put` 按 `data.item.messageId` 分组，`feedback/message-delete` 按 `data.messageId` 分组；`seq` 最大的事件为当前值，该事件为 `feedback/message-delete` 时表示当前没有反馈。较早的 put 保留为编辑历史。
 3. 被评价的回复是 `data.message.id` 等于 `data.item.messageId` 的 append-origin `assistant/message`；在 seeded Session 中它可能位于继承前缀。该事件的 `data.turn` 标识所属轮次，截至该事件的全部事件可以还原当时的对话状态。
 
-服务和事件都不记录操作者。Host 插件和运行时扩展可以调用 `sessionFeedback.record` 和 `messageFeedback.put`，或直接追加这些事件；Client 插件可以调用同样的 Remote。因此导出的反馈字段可能包含插件写入的状态。Session 自身每追加一个反馈事件，也会授权释放截至该事件的前缀。文本内容不能确定写入者；针对特定插件的识别规则由使用方的工具负责。
+服务和事件都不记录操作者。Host 插件和运行时扩展可以调用 `sessionFeedback.record` 和 `messageFeedback.put`，或直接追加这些事件；Client 插件可以调用同样的 Remote。因此导出的反馈字段可能包含插件写入的状态。文本内容不能确定写入者；针对特定插件的识别规则由使用方的工具负责。
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 

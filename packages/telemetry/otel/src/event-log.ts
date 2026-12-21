@@ -6,7 +6,6 @@ import { ExportResultCode } from '@opentelemetry/core'
 import { resourceFromAttributes } from '@opentelemetry/resources'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'
 import type { BatchLogRecordProcessorOptions, LogRecordExporter } from '@opentelemetry/sdk-logs'
-import type { SessionLogOptions } from './session-log.ts'
 import { createEventLogExporter } from './event-transport.ts'
 import type { LogExporterOptions } from './transport.ts'
 
@@ -33,10 +32,10 @@ export interface EventLogOptions {
   resourceAttributes: Attributes
   scope: { name: string; version?: string }
   processor: Omit<BatchLogRecordProcessorOptions, 'exporter'>
-  onFailure: SessionLogOptions['onFailure']
+  onFailure: (message: string, error?: Error) => void
 }
 
-/** One caller-owned ordinary-event queue, independent of every Session-log queue. */
+/** One caller-owned ordinary-event queue. */
 export class EventLogReporter {
   private readonly exporter: LogRecordExporter
   private readonly provider: LoggerProvider

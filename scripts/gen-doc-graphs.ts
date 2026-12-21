@@ -701,8 +701,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'otel',
     title: 'Shared OTel reporting channels',
     mode: 'service',
-    consumers: ['host-product-telemetry-otel', 'session-telemetry-otel'],
-    note: 'Product analytics and Session feedback adapters create independent reporting channels through one injected service.',
+    consumers: ['host-product-telemetry-otel'],
+    note: 'Product analytics creates a reporting channel through the injected service.',
   },
   {
     key: 'productTelemetry',
@@ -712,15 +712,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Exports explicitly submitted analytics events through OTLP/HTTP; mounting alone collects nothing.',
   },
 
-  {
-    key: 'sessionTelemetry',
-    pkg: 'session-telemetry',
-    title: 'Session telemetry seam',
-    mode: 'seam',
-    implementations: ['session-telemetry-otel'],
-    consumers: [],
-    note: 'The seam captures, redacts, and hands session records to one backend; nothing else consumes the service — its output leaves the process.',
-  },
   {
     key: 'storage',
     pkg: 'storage',
