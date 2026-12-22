@@ -1,4 +1,4 @@
-/** Private CI selection must preserve package tests without broadening every manifest edit. */
+/** Private CI test selection and file progress. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { privateCiTests } from './private-ci-tests.ts'
 
@@ -15,6 +15,35 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   git.mockReset()
+})
+
+it('lists selected files and reports results in completion order across runs', () => {
+  const [standard, reporter] = privateCiTests('full', undefined, setup).reporters
+  expect(standard).toBe('default')
+  const first = { moduleId: 'a/unit.spec.ts' }
+  const second = { moduleId: 'b/unit.spec.ts' }
+  const third = { moduleId: 'c/unit.spec.ts' }
+  vi.mocked(console.log).mockClear()
+  reporter.onTestRunStart([first, second, third])
+  reporter.onTestModuleEnd({ ...second, state: () => 'failed', diagnostic: () => ({ duration: 12.7 }) })
+  reporter.onTestModuleEnd({ ...third, state: () => 'skipped', diagnostic: () => ({ duration: 0 }) })
+  reporter.onTestModuleEnd({ ...first, state: () => 'passed', diagnostic: () => ({ duration: 42 }) })
+  reporter.onTestRunStart([])
+  expect(vi.mocked(console.log).mock.calls.flat()).toEqual([
+    'Private CI unit tests: mode=full selected=3 files',
+    '::group::Selected test files (3)',
+    '"a/unit.spec.ts"',
+    '"b/unit.spec.ts"',
+    '"c/unit.spec.ts"',
+    '::endgroup::',
+    '[1/3] 33.3% failed "b/unit.spec.ts" 13ms',
+    '[2/3] 66.6% skipped "c/unit.spec.ts" 0ms',
+    '[3/3] 100.0% passed "a/unit.spec.ts" 42ms',
+    'Private CI unit tests: mode=full selected=0 files',
+  ])
+  reporter.onTestRunStart([first])
+  reporter.onTestModuleEnd({ ...first, state: () => 'passed', diagnostic: () => ({ duration: 1 }) })
+  expect(console.log).toHaveBeenLastCalledWith('[1/1] 100.0% passed "a/unit.spec.ts" 1ms')
 })
 
 it('includes package tests, sources for importers and other changed files once', () => {
