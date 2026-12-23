@@ -1,7 +1,7 @@
 name: plugin-compat-publish
 
-# Publishes each plugin-compat run's community and plugin index reports as pull request comments and
-# deletes expired preview refs daily. Each job is one call of the deepseek-harness-check plugin-compat
+# Publishes each plugin-compat run's community and plugin index reports as pull request comments.
+# Each job is one call of the deepseek-harness-check plugin-compat
 # action at master, which validates the analysis artifacts before any write
 # (packages/plugin-compat/README.md there). SECURITY: that repository's master runs with the publish
 # jobs' write token and with the internal job's secrets on persistent self-hosted runners.
@@ -10,8 +10,6 @@ on:
   workflow_run:
     workflows: [plugin-compat]
     types: [completed]
-  schedule:
-    - cron: '17 3 * * *'
 
 permissions: {}
 
@@ -92,16 +90,3 @@ jobs:
           command: publish-internal
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
           internal-result: ${{ needs.internal.result }}
-
-  prune-previews:
-    name: plugin compatibility preview cleanup
-    if: github.event_name == 'schedule'
-    permissions:
-      contents: write
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: deepseek-harness/deepseek-harness-check/plugin-compat@master
-        with:
-          command: prune
-          node-version: ${{ env.PRIMARY_NODE_VERSION }}
