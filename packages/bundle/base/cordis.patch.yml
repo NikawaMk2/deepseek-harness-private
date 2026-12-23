@@ -210,9 +210,6 @@
         writeEveryEvents: 200
         writeIntervalMs: 5000
 
-    - id: otel
-      name: '@deepseek-ai/dsh-otel'
-
     - id: subprocess
       name: '@deepseek-ai/dsh-subprocess-local'
 

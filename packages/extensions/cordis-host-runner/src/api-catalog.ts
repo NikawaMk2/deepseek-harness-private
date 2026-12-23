@@ -3649,31 +3649,6 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
-    key: 'otel',
-    summary: 'Shared transport provider.',
-    description: 'Shared transport provider. Mounting creates no queue, identity, or network connection.',
-    methods: [
-      {
-        signature: 'createEventReporter(options: EventLogOptions): EventLogReporter',
-        description: 'Create an independent ordinary-event channel with count-based batching. The injected consumer must drain it during its fiber disposal.',
-        parameters: [{ name: 'options', description: 'transport, scope, resource, queue, and diagnostic settings selected by the consumer.' }],
-        returns: 'the caller-owned channel; no state is shared with other channels.',
-      },
-      {
-        signature: 'snapshotExecutionEnvironment(session?: Session): ExecutionEnvironmentSnapshot',
-        description: 'Read settled shell and sandbox facts without waiting for background probes.',
-        parameters: [{ name: 'session', description: 'Session whose sandbox policy and working directory apply; absent for agentless calls.' }],
-        returns: 'currently available facts; unsettled or unavailable members stay omitted.',
-      },
-      {
-        signature: 'settleExecutionEnvironment(session?: Session, signal?: AbortSignal): Promise<ExecutionEnvironmentSnapshot>',
-        description: 'Start missing probes and wait for their bounded settlement.',
-        parameters: [{ name: 'session', description: 'Session whose sandbox policy and working directory apply; absent for agentless calls.' }, { name: 'signal', description: 'optional cancellation that releases the waiter without rejecting.' }],
-        returns: 'facts available when probes settle or the caller aborts.',
-      },
-    ],
-  },
-  {
     key: 'permissionPresets',
     summary: 'Owns the deployment\'s configured permission presets, the fixed Auto integration hook, and their write path.',
     description: 'Owns the deployment\'s configured permission presets, the fixed Auto integration hook, and their write path. Requires a confining `ctx.shell` executor and `ctx.approval`; unmatched knob values are reported as CUSTOM_PRESET, not an error.',
@@ -8823,14 +8798,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EpochHeader {\n    config: LlmCallConfig;\n    adapterDefaults?: LlmCallConfigAdapterDefaults;\n    tools?: ToolSchema[];\n    system?: never;\n}',
   },
   {
-    name: 'EventLogOptions',
-    declaration: 'export interface EventLogOptions {\n    exporter: LogExporterOptions;\n    resourceAttributes: Attributes;\n    scope: {\n        name: string;\n        version?: string;\n    };\n    processor: Omit<BatchLogRecordProcessorOptions, \'exporter\'>;\n    onFailure: (message: string, error?: Error) => void;\n}',
-  },
-  {
-    name: 'EventLogReporter',
-    declaration: 'export class EventLogReporter {\n    constructor(options: EventLogOptions);\n    emit(record: OTelEventRecord): void;\n    async shutdown(signal?: AbortSignal): Promise<void>;\n}',
-  },
-  {
     name: 'EveryScheduleRecord',
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
   },
@@ -8977,10 +8944,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ExecHostValue',
     declaration: 'export type ExecHostValue = undefined | null | boolean | number | bigint | string | object;',
-  },
-  {
-    name: 'ExecutionEnvironmentSnapshot',
-    declaration: 'export interface ExecutionEnvironmentSnapshot {\n    readonly shellImpl?: ShellImplementation;\n    readonly shellVersion?: string;\n    readonly sandboxMode?: SandboxMode;\n    readonly sandboxRunner?: SandboxRunner;\n    readonly sandboxEnforcement?: SandboxEnforcement;\n}',
   },
   {
     name: 'FeedbackCategory',
@@ -10379,10 +10342,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type LocalizedText = string | {\n    readonly en: string;\n    readonly [locale: string]: string;\n};',
   },
   {
-    name: 'LogExporterOptions',
-    declaration: 'export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, \'selfObsMeterProvider\'> & {\n    url: string;\n};',
-  },
-  {
     name: 'LogoutFailure',
     declaration: 'export interface LogoutFailure {\n    readonly deviceId: DeviceId;\n    readonly issuer: string;\n    readonly code: \'DEVICE_HUB_OWNERSHIP_FAILED\' | \'DEVICE_HUB_REVOKE_FAILED\';\n}',
   },
@@ -10885,14 +10844,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'OptionalSessionSeq',
     declaration: 'export type OptionalSessionSeq = SessionSeq | null;',
-  },
-  {
-    name: 'OTelEventRecord',
-    declaration: 'export interface OTelEventRecord {\n    eventName: string;\n    body: string;\n    timestamp: number;\n    severityNumber?: SeverityNumber;\n    attributes?: Record<string, OTelEventScalar | Record<string, OTelEventScalar>>;\n}',
-  },
-  {
-    name: 'OTelEventScalar',
-    declaration: 'export type OTelEventScalar = string | number | boolean;',
   },
   {
     name: 'OwnerIdentityRequest',
@@ -12693,10 +12644,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ShellExpiryPolicy',
     declaration: 'export type ShellExpiryPolicy = \'kill\' | \'none\';',
-  },
-  {
-    name: 'ShellImplementation',
-    declaration: 'export type ShellImplementation = \'gnu-bash\' | \'zsh\' | \'dash\' | \'busybox-ash\' | \'fish\' | \'mksh\' | \'pwsh-5\' | \'pwsh-6\' | \'pwsh-7\' | \'other\';',
   },
   {
     name: 'ShellObservedStreams',

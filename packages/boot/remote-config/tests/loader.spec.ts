@@ -90,6 +90,7 @@ it.each([false, true])('fetches and refreshes without reading identity with acco
   const root = await mkdtemp(join(tmpdir(), 'dsh-remote-config-'))
   roots.push(root)
   vi.stubEnv('DSH_HOME', root)
+  vi.stubEnv('DSH_TELEMETRY_MODE', 'FEEDBACK,PRODUCT')
   const getDeviceIdentity = vi.fn(async () => ({ userId: 'abc' }))
   const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response('schema_version: 1\nrevision: public\nfeatures: {}'))
   vi.stubGlobal('fetch', fetcher)

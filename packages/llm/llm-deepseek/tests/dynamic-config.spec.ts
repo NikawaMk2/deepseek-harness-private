@@ -152,7 +152,9 @@ describe('request-level dynamic configuration', () => {
     const dir = await home()
     await writeFile(join(dir, '.credentials.yaml'), 'version: 1\nrefs:\n  DEEPSEEK_API_KEY: first-key\n', { mode: 0o600 })
     const idFile = join(dir, '.anonymous-user-id')
-    await writeFile(idFile, '00000000-0000-4000-8000-000000000001\n')
+    const legacyId = '00000000-0000-4000-8000-000000000001'
+    await writeFile(idFile, legacyId + '\n')
+    vi.stubEnv('DSH_TELEMETRY_MODE', 'FEEDBACK,PRODUCT')
     const serverA = await mockServer([{ kind: 'sse', events: textEvents }])
     const serverB = await mockServer([{ kind: 'sse', events: textEvents }])
     const { ctx } = await boot(dir, { baseURL: serverA.url })
@@ -167,6 +169,10 @@ describe('request-level dynamic configuration', () => {
     // No restart, no re-registration: the next request resolved both facts.
     expect(serverA.requests).toHaveLength(1)
     expect(serverB.headers[0]?.['x-api-key']).toBe('second-key')
+    for (const server of [serverA, serverB]) {
+      expect(server.headers[0]).not.toHaveProperty('x-deepseek-harness-user-id')
+      expect(JSON.stringify([server.requests, server.headers])).not.toContain(legacyId)
+    }
     expect(vi.mocked(readFileSync).mock.calls.map(([path]) => path)).not.toContain(idFile)
     expect(vi.mocked(writeFileSync).mock.calls.map(([path]) => path)).not.toContain(idFile)
   })
