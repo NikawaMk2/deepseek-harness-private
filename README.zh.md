@@ -1,12 +1,12 @@
-# DeepSeek Harness
+# DeepSeek Harness Private
 
 [English](README.md) | 中文
 
-DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
+DeepSeek Harness Private（`dsh`）是一个注重隐私保护的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 分支。DeepSeek Harness 是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 
 它构建于**一切皆插件**的架构之上，由 [Cordis](https://github.com/cordiverse/cordis) 驱动，其设计参见论文 [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512)。
 
-文档：[https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+`dsh` 将会话日志保存在本地，方便你继续之前的任务。每次请求模型时，`dsh` 会将当前步骤的上下文发送给你配置的模型提供商，其中可能包含之前的消息、文件内容和工具结果。
 
 ## 开发者预览
 
@@ -18,15 +18,7 @@ DeepSeek Harness 处于 _开发者预览_ 阶段，正在快速迭代。**未来
 
 ## 运行
 
-### 通过 `npm` 运行
-
-安装 `Node.js`，然后运行：
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-该命令默认会在 `http://127.0.0.1:3080` 启动 Web UI，本机启动时还会用默认浏览器打开页面。通过 SSH 启动时只打印宿主机 URL，因为本地转发地址由 SSH 客户端或编辑器持有。传入 `--no-open` 可仅运行服务器而不打开浏览器。详见 [Web UI 指南](docs/user/guide/index.zh.md)。
+请按[开发指南](docs/development.zh.md)中的说明准备 Git、Node.js 和 pnpm。
 
 <a id="run-from-source"></a>
 
@@ -35,8 +27,8 @@ npx @deepseek-ai/dsh web
 如需从仓库源码运行：
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/NikawaMk2/deepseek-harness-private.git
+cd deepseek-harness-private
 pnpm install
 pnpm run build
 pnpm dsh web
@@ -44,30 +36,13 @@ pnpm dsh web
 
 `pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
 
-## 社区与支持
+Web UI 默认监听 `127.0.0.1:3080`。本机启动时，`dsh` 会用默认浏览器打开页面。通过 SSH 启动或传入 `--no-open` 时，请打开终端中显示的完整 URL。该 URL 包含访问令牌，请妥善保管。
 
-- 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。
-- 为你的插件仓库添加 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题，便于被发现。
-- 欢迎加入 DeepSeek Harness 企微群！扫描下方二维码填写入群问卷，小助手会定期发送入群邀请。
+按照 [Web UI 指南](docs/user/guide/index.zh.md)配置模型、选择工作区并开始第一个任务。
 
-<table>
-  <thead>
-    <tr>
-      <th align="center">入群问卷</th>
-      <th align="center">微信公众号</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="https://trtgsjkv6r.feishu.cn/share/base/form/shrcnIt5twSVdLGD52KJBckGCgg"><img src="https://cdn.deepseek.com/harness/readme/community-wecom-survey.png" alt="DeepSeek Harness 入群问卷二维码" width="180" height="180"></a></td>
-      <td align="center"><img src="https://cdn.deepseek.com/harness/readme/community-wechat-official-account.png" alt="DeepSeek Harness 团队微信公众号二维码" width="180" height="180"></td>
-    </tr>
-  </tbody>
-</table>
+## 反馈与支持
 
-## 参与贡献
-
-参见 [CONTRIBUTING.md](CONTRIBUTING.zh.md)。
+请通过[本仓库的 Issues](https://github.com/NikawaMk2/deepseek-harness-private/issues) 提交反馈或报告问题。
 
 ## 开发
 
@@ -77,7 +52,7 @@ pnpm dsh web
 
 面向 agent：请遵循 [AGENTS.md](AGENTS.md)。
 
-## 引用
+## 引用上游项目
 
 ```bibtex
 @misc{deepseek-harness2026,
