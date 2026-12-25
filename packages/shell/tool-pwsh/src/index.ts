@@ -163,6 +163,10 @@ function pwshDescription(windowsSandbox: boolean): string {
     + 'work and PowerShell\'s own pipelines are unaffected. That EPERM is the documented boundary: '
     + 'do not retry the command another way — escalate the exact command once or restructure it to '
     + 'avoid capturing output.'
+    + ' If `node --test` fails at startup with `spawn EPERM`, check `node --help`. '
+    + 'For a single test file, use `node --test --test-isolation=none <file>` '
+    + 'or the `--experimental-test-isolation=none` spelling if listed. '
+    + 'Report that the test ran without process isolation. This does not fix spawns inside tests.'
 }
 
 /** Resolve a relative per-call override against the Session's current directory. */

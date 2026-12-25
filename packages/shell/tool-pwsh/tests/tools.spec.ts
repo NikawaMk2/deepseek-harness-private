@@ -650,6 +650,9 @@ describe('sandbox escalation through ctx.approval', () => {
     expect(schema.description).toContain('workspace-write stays in FullLanguage')
     expect(schema.description).toContain('In both confined modes, programs cannot open named pipes')
     expect(schema.description).toContain('fails with EPERM')
+    expect(schema.description).toContain('node --test --test-isolation=none <file>')
+    expect(schema.description).toContain('--experimental-test-isolation=none')
+    expect(schema.description).toContain('without process isolation')
 
     for (const args of [
       { command: 'Write-Output ok', description: 'd', sandbox_permissions: 'workspace-write' },
@@ -665,6 +668,7 @@ describe('sandbox escalation through ctx.approval', () => {
     const schema = ctx.tools.getAll().find(item => item.name === 'pwsh')!
     expect(schema.description).not.toContain('ConstrainedLanguage')
     expect(schema.description).not.toContain('named pipes')
+    expect(schema.description).not.toContain('test-isolation')
     expect(schema.description).not.toContain('sandbox_permissions')
     expect(schema.parameters.properties).not.toHaveProperty('sandbox_permissions')
   })
